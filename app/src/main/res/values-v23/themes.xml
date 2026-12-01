@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 23-26: dark status bar icons exist, dark navigation icons do not, so
+     only the status bar goes back to hilo. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.R00thouse" parent="Theme.R00thouseCore">
+        <item name="android:statusBarColor" tools:targetApi="21">@color/color_bg</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">@bool/system_bars_light_icons</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/color_system_bar_legacy</item>
+    </style>
+</resources>

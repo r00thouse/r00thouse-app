@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.R00thouse" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.R00thouseCore" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/color_bg</item>
         <item name="android:colorBackground">@color/color_bg</item>
         <item name="colorPrimary">@color/color_primary</item>
@@ -16,14 +16,20 @@
         <item name="android:textColorPrimary">@color/color_text</item>
         <item name="android:textColorSecondary">@color/color_text_dim</item>
         <item name="android:textColorHint">@color/color_text_dim</item>
-        <item name="android:statusBarColor" tools:targetApi="21">@color/color_bg</item>
-        <item name="android:navigationBarColor" tools:targetApi="21">@color/color_bg</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="23">true</item>
         <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
         <item name="materialAlertDialogTheme">@style/Theme.R00thouse.Dialog</item>
     </style>
+
+    <!--
+      The system bars need different colours per API level: the status bar
+      icons can only be turned dark from API 23 and the navigation icons from
+      API 26. Below those versions the icons are always white, so the bars stay
+      dark there instead of showing white on hilo. The qualifier folders
+      (values-v21, values-v23, values-v26) carry the per-level items.
+    -->
+    <style name="Theme.R00thouse" parent="Theme.R00thouseCore" />
 
     <style name="Theme.R00thouse.Dialog" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
         <item name="android:windowBackground">@color/color_bg</item>

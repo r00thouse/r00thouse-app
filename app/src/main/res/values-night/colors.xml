@@ -21,6 +21,8 @@
     <color name="color_scrim">#B3000000</color>
     <color name="color_scanner_chrome">@color/hilo</color>
     <color name="color_scanner_ink">@color/negro</color>
+    <!-- Dark system bars behind the always-white icons of old platforms. -->
+    <color name="color_system_bar_legacy">@color/noche</color>
     <color name="color_error_wash">#26FF5A5A</color>
     <color name="color_transparent">#00000000</color>
 </resources>

@@ -43,6 +43,9 @@
     <color name="color_scrim">#991F1F1F</color>
     <color name="color_scanner_chrome">@color/hilo</color>
     <color name="color_scanner_ink">@color/negro</color>
+    <!-- System bars below the API levels that can show dark icons: white
+         icons need a dark bar behind them. -->
+    <color name="color_system_bar_legacy">@color/negro</color>
     <color name="color_error_wash">#14A82A22</color>
     <color name="color_transparent">#00000000</color>
 </resources>

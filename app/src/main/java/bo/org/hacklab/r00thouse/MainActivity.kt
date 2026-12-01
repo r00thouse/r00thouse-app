@@ -283,6 +283,17 @@ class MainActivity : AppCompatActivity(), PinDialog.Listener {
     // ---- Kiosk ------------------------------------------------------------
 
     fun applyKiosk() {
+        // Rebuilding systemUiVisibility from scratch drops the light status and
+        // navigation bar flags the theme set, which would leave white icons on
+        // a light bar. On the versions that have them, keep them lit.
+        @Suppress("DEPRECATION")
+        val light = if (Build.VERSION.SDK_INT >= 23 &&
+            resources.getBoolean(R.bool.system_bars_light_icons)
+        ) {
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        } else {
+            0
+        }
         if (store.kiosk) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             @Suppress("DEPRECATION")
@@ -293,11 +304,12 @@ class MainActivity : AppCompatActivity(), PinDialog.Listener {
                     or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                     or View.SYSTEM_UI_FLAG_FULLSCREEN
                     or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    or light
                 )
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE or light
         }
     }
 

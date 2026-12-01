@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 21-22: the status bar can be coloured but its icons cannot be made
+     dark until API 23, so it stays dark instead of putting white icons on
+     hilo. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.R00thouse" parent="Theme.R00thouseCore">
+        <item name="android:statusBarColor" tools:targetApi="21">@color/color_system_bar_legacy</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/color_system_bar_legacy</item>
+    </style>
+</resources>

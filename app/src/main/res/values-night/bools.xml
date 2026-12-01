@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night surfaces are dark, so the bars keep their default light icons. -->
+    <bool name="system_bars_light_icons">false</bool>
+</resources>
