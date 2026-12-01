@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The torch glyph is ink on an outline button and hilo once the button
+     inverts to solid ink for its selected state. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:color="@color/hilo"/>
+    <item android:state_pressed="true" android:color="@color/hilo"/>
+    <item android:color="@color/color_scanner_ink"/>
+</selector>

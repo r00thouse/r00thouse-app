@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Torch button on the scanner: a plain square outline that inverts to solid
+     ink while the light is on, matching the pressed states elsewhere. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/color_scanner_ink"/>
+            <stroke android:width="2dp" android:color="@color/color_scanner_ink"/>
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/color_scanner_ink"/>
+            <stroke android:width="2dp" android:color="@color/color_scanner_ink"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/color_transparent"/>
+            <stroke android:width="2dp" android:color="@color/color_scanner_ink"/>
+        </shape>
+    </item>
+</selector>

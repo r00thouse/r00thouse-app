@@ -8,6 +8,7 @@
   Giving the frame its own weighted row means the bars cannot cover it.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/color_scanner_chrome">
@@ -47,10 +48,12 @@
                     android:id="@+id/scan_torch"
                     android:layout_width="@dimen/touch_min"
                     android:layout_height="@dimen/touch_min"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_torch_button"
                     android:contentDescription="@string/scan_torch"
                     android:padding="12dp"
-                    android:src="@drawable/ic_torch" />
+                    android:src="@drawable/ic_torch"
+                    app:tint="@color/torch_icon_tint"
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
 

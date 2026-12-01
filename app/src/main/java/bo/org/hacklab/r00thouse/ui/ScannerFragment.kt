@@ -294,7 +294,8 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
                 "camera $chosen preview ${previewWidth}x$previewHeight focus ${parameters.focusMode}" +
                     " previews ${parameters.supportedPreviewSizes?.joinToString { "${it.width}x${it.height}" }}" +
                     " pictures ${parameters.supportedPictureSizes?.joinToString { "${it.width}x${it.height}" }}" +
-                    " zoom ${parameters.maxZoom} fps ${parameters.supportedPreviewFpsRange?.joinToString { "${it[0]}-${it[1]}" }}"
+                    " zoom ${parameters.maxZoom} fps ${parameters.supportedPreviewFpsRange?.joinToString { "${it[0]}-${it[1]}" }}" +
+                    " flash ${parameters.supportedFlashModes}"
             )
             opened.setDisplayOrientation(displayOrientation(info.orientation, activity))
             previewRotation = displayOrientation(info.orientation, activity)
@@ -672,30 +673,58 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
 
     private fun toggleTorch() {
         val current = camera ?: return
+        val wasOn = torchOn
         try {
             val parameters = current.parameters
-            val supported = parameters.supportedFlashModes ?: emptyList<String>()
-            if (!supported.contains(Camera.Parameters.FLASH_MODE_TORCH)) return
+            if (!supportsTorch(parameters)) {
+                updateTorchButton()
+                return
+            }
             torchOn = !torchOn
             parameters.flashMode = if (torchOn) {
                 Camera.Parameters.FLASH_MODE_TORCH
             } else {
                 Camera.Parameters.FLASH_MODE_OFF
             }
+            // Setting the parameters can fail on a HAL that accepts the mode
+            // list but refuses to enter it; the icon must not then claim the
+            // light is on.
             current.parameters = parameters
-            updateTorchButton()
+            torchOn = parameters.flashMode == Camera.Parameters.FLASH_MODE_TORCH
         } catch (ignored: Exception) {
+            torchOn = wasOn
         }
+        updateTorchButton()
+    }
+
+    /**
+     * A torch is only worth a button when the camera says it can hold the flash
+     * on: [Camera.Parameters.getSupportedFlashModes] is null or empty on devices
+     * without a flash, which is what the ECS tablets report, and some front
+     * cameras list no modes at all. Reading it through the parameters also
+     * keeps this per camera, so switching to a lens without a light hides the
+     * button again.
+     */
+    private fun supportsTorch(parameters: Camera.Parameters): Boolean = try {
+        parameters.supportedFlashModes?.contains(Camera.Parameters.FLASH_MODE_TORCH) == true
+    } catch (e: Exception) {
+        false
     }
 
     private fun updateTorchButton() {
         val button = torchButton ?: return
-        val supported = try {
-            camera?.parameters?.supportedFlashModes?.contains(Camera.Parameters.FLASH_MODE_TORCH) == true
+        val parameters = try {
+            camera?.parameters
         } catch (e: Exception) {
-            false
+            null
         }
+        val supported = parameters != null && supportsTorch(parameters)
         button.visibility = if (supported) View.VISIBLE else View.GONE
+        // The light stays on only while the scanner that asked for it is up.
+        button.isSelected = supported && torchOn
+        button.contentDescription = getString(
+            if (button.isSelected) R.string.scan_torch_on else R.string.scan_torch
+        )
     }
 
     private fun updateCameraButton() {

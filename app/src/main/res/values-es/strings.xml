@@ -25,6 +25,7 @@
     <string name="scan_camera_label">Cámara: %1$s</string>
     <string name="scan_camera_number">Cámara %1$d</string>
     <string name="scan_torch">Linterna</string>
+    <string name="scan_torch_on">Linterna encendida</string>
     <string name="scan_cancel">Cancelar</string>
     <string name="scan_invalid">Ese QR no es una etiqueta de Cosas.</string>
     <string name="scan_active">Escáner activo</string>

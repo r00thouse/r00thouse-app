@@ -25,6 +25,7 @@
     <string name="scan_camera_label">Camera: %1$s</string>
     <string name="scan_camera_number">Camera %1$d</string>
     <string name="scan_torch">Torch</string>
+    <string name="scan_torch_on">Torch on</string>
     <string name="scan_cancel">Cancel</string>
     <string name="scan_invalid">That QR is not a Cosas sticker.</string>
     <string name="scan_active">Scanner active</string>
