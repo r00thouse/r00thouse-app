@@ -84,7 +84,7 @@
                     android:textSize="12sp"
                     android:visibility="gone" />
 
-                <SeamView
+                <bo.org.hacklab.r00thouse.ui.widget.SeamView
                     android:layout_width="match_parent"
                     android:layout_height="16dp" />
 
@@ -175,7 +175,7 @@
                     android:layout_marginTop="4dp"
                     android:nestedScrollingEnabled="false" />
 
-                <SeamView
+                <bo.org.hacklab.r00thouse.ui.widget.SeamView
                     android:layout_width="match_parent"
                     android:layout_height="20dp" />
 
