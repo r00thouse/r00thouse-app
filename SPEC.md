@@ -1,8 +1,6 @@
 # r00thouse — Kiosk “Préstate Cosas” — SPEC
 
 Status: draft for review. Date: 2026-11-30.
-Companion document: [`docs/cosas-api-changes.md`](docs/cosas-api-changes.md) — the
-backend changes this app depends on.
 
 “Specs, no code” — this document describes behaviour, contracts, constraints and
 acceptance criteria. It does not contain implementation code.
@@ -64,7 +62,7 @@ and navigation are designed so that they can be added later.
 |---|---|
 | D1 | V1 = setup + “Préstate Cosas” (lend/return). Responsive; no tablet-only layout. |
 | D2 | Kiosk mode is an option, **off by default**, enabled in PIN-protected settings. It is a *soft* kiosk. |
-| D3 | The `cosas` backend is extended: kiosk-readable open loans, member directory, `member_id` on leases, provisioning QR. See the companion doc. |
+| D3 | The `cosas` backend is extended: kiosk-readable open loans, member directory, `member_id` on leases, provisioning QR. These changes ship before the app. |
 | D4 | `minSdk` stays **19**. Target devices are x86 Cloverview tablets. No CameraX, Compose, ML Kit or Play Services. Camera1 + ZXing core. |
 | D5 | Configuration is a first-run wizard plus a provisioning QR. The QR may pre-select kiosk mode. |
 | D6 | Borrowers are chosen from the backend member directory, populated automatically on successful OIDC login to the `cosas` web app. |
@@ -768,8 +766,8 @@ Firebase, any dependency with native `.so` files or minSdk > 19.
 
 ### 15.4 Backend tests
 
-The companion document lists the required `cosas` tests (member upsert,
-inactivity boundary, kiosk lease read, `member_id` enforcement, setup QR).
+The `cosas` side needs tests for member upsert, the inactivity boundary, kiosk
+lease reads, `member_id` enforcement and setup QR generation.
 
 ---
 
@@ -787,7 +785,7 @@ inactivity boundary, kiosk lease read, `member_id` enforcement, setup QR).
   revoke the old token. Revocation takes effect on the next request.
 - Lost/stolen tablet: revoke the token in `cosas`; close open loans from
   `/leases`; the app shows “Token no válido” and cannot write.
-- Backend prerequisite: deploy the companion `cosas` changes before rolling out
+- Backend prerequisite: deploy the required `cosas` changes before rolling out
   the app; the app refuses an old server at setup.
 
 ---

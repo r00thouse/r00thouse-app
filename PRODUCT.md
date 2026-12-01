@@ -56,7 +56,6 @@ Open decisions (from the spec's §18): sideload-only distribution; "1 month" = 3
 ## Evidence on Hand
 
 - `SPEC.md` — full behavioural spec, locked decisions, API contract, error matrix, copy deck, test plan.
-- `docs/cosas-api-changes.md` — backend changes the app depends on.
 - `AGENTS.md` — build command and the `minSdk 19` rule.
 - Codebase is the Android Studio template: manifest without activities, one `app_name` string, default purple/teal Material theme. No screens, no real assets, no member data, no testimonials, no photography. Do not fabricate any.
 
