@@ -16,6 +16,8 @@ Android app `r00thouse` (package `bo.org.hacklab.r00thouse`), Gradle Kotlin DSL,
 
 - Build: `./gradlew :app:assembleDebug`
 - Versions are declared in `gradle/libs.versions.toml`.
+- Installable build for the hacklab tablets: `./gradlew :app:assembleTablet` → `app/build/outputs/apk/tablet/app-tablet.apk`. It is the release config (R8 minified, shrunk resources) signed with the debug key, and **non-debuggable on purpose**: the platform only shows the "Detected problems with app native libraries" text-relocation dialog for debuggable apps. Those warnings come from the tablet's closed-source vendor blobs (`/system/vendor/lib/libpvr2d.so`, `gralloc.clovertrail.so`, `libsrv_um.so`, PowerVR EGL/GLES, …), not from this APK, which ships no native libraries.
+- Debug build type stays debuggable; install `assembleTablet` on shared devices.
 
 ## Commits
 

@@ -24,6 +24,15 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
         }
+        // Installable, non-debuggable build for the hacklab tablets. Same as
+        // release but signed with the debug key so it can be installed with adb.
+        // Non-debuggable matters: the platform only shows the "Detected problems
+        // with app native libraries" dialog for debuggable apps.
+        create("tablet") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = false
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
