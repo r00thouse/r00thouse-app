@@ -18,7 +18,6 @@
 
     <!-- Scanner -->
     <string name="scan_title">Escanea la etiqueta</string>
-    <string name="scan_hint">Apunta al QR de la etiqueta del artículo.</string>
     <string name="scan_manual">Introducir código</string>
     <string name="scan_flip">Cambiar cámara</string>
     <string name="scan_preview_plain">Vista normal</string>

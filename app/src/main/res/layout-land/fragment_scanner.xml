@@ -45,14 +45,6 @@
                     android:src="@drawable/ic_torch" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingBottom="8dp"
-                android:text="@string/scan_hint"
-                android:textColor="@color/color_scanner_ink"
-                android:textSize="@dimen/text_caption" />
-
             <Space
                 android:layout_width="1dp"
                 android:layout_height="0dp"

@@ -1,147 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Portrait: chrome above, camera in whatever space is left, chrome below.
+
+  The preview used to be a full-screen layer with both bars floating on top of
+  it, which on a 480x854 phone covered 263 of its 720 pixels — more than a
+  third of the sensor image, including the bottom of the viewfinder marks.
+  Giving the frame its own weighted row means the bars cannot cover it.
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
-
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-        <bo.org.hacklab.r00thouse.scan.AspectFrameLayout
-            android:id="@+id/scan_frame"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center">
-
-            <SurfaceView
-                android:id="@+id/scan_surface"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <bo.org.hacklab.r00thouse.scan.PreviewImageView
-                android:id="@+id/scan_preview"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone" />
-
-            <bo.org.hacklab.r00thouse.scan.ScanOverlayView
-                android:id="@+id/scan_overlay"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <bo.org.hacklab.r00thouse.scan.FocusRingView
-                android:id="@+id/scan_focus_ring"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-        </bo.org.hacklab.r00thouse.scan.AspectFrameLayout>
-    </FrameLayout>
+    android:background="@color/color_scanner_chrome">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top"
-        android:background="@color/color_scanner_chrome"
-        android:orientation="vertical"
-        android:paddingLeft="16dp"
-        android:paddingTop="8dp"
-        android:paddingRight="8dp"
-        android:paddingBottom="8dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:background="@color/color_scanner_chrome"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingTop="8dp"
+            android:paddingRight="8dp"
+            android:paddingBottom="8dp">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:tag="mono700"
-                android:id="@+id/scan_title"
-                android:text="@string/scan_title"
-                android:textColor="@color/color_scanner_ink"
-                android:textSize="18sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <ImageButton
-                android:id="@+id/scan_torch"
-                android:layout_width="@dimen/touch_min"
-                android:layout_height="@dimen/touch_min"
-                android:background="?attr/selectableItemBackground"
-                android:contentDescription="@string/scan_torch"
-                android:padding="12dp"
-                android:src="@drawable/ic_torch" />
+                <TextView
+                    android:id="@+id/scan_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:tag="mono700"
+                    android:text="@string/scan_title"
+                    android:textColor="@color/color_scanner_ink"
+                    android:textSize="18sp" />
 
+                <ImageButton
+                    android:id="@+id/scan_torch"
+                    android:layout_width="@dimen/touch_min"
+                    android:layout_height="@dimen/touch_min"
+                    android:background="?attr/selectableItemBackground"
+                    android:contentDescription="@string/scan_torch"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_torch" />
+            </LinearLayout>
         </LinearLayout>
 
-        <TextView
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="8dp"
-            android:text="@string/scan_hint"
-            android:textColor="@color/color_scanner_ink"
-            android:textSize="@dimen/text_caption" />
-    </LinearLayout>
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="#000000">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@color/color_scanner_chrome"
-        android:orientation="vertical"
-        android:padding="16dp">
+            <bo.org.hacklab.r00thouse.scan.AspectFrameLayout
+                android:id="@+id/scan_frame"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center">
 
-        <Button
-            android:id="@+id/scan_camera"
-            style="@style/Widget.R00thouse.Button.Secondary"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/touch_min"
-            android:layout_marginBottom="8dp"
-            android:text="@string/scan_flip"
-            android:visibility="gone" />
+                <SurfaceView
+                    android:id="@+id/scan_surface"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
 
-        <TextView
-            android:id="@+id/scan_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:minHeight="24dp"
-            android:tag="mono500"
-            android:text="@string/scan_active"
-            android:textColor="@color/color_scanner_ink"
-            android:textSize="12sp" />
+                <bo.org.hacklab.r00thouse.scan.PreviewImageView
+                    android:id="@+id/scan_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
 
-        <Button
-            android:id="@+id/scan_enhance"
-            style="@style/Widget.R00thouse.Button.Secondary"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/touch_min"
-            android:layout_marginBottom="8dp"
-            android:text="@string/scan_preview_plain" />
+                <bo.org.hacklab.r00thouse.scan.ScanOverlayView
+                    android:id="@+id/scan_overlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <bo.org.hacklab.r00thouse.scan.FocusRingView
+                    android:id="@+id/scan_focus_ring"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </bo.org.hacklab.r00thouse.scan.AspectFrameLayout>
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
+            android:background="@color/color_scanner_chrome"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingTop="8dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:id="@+id/scan_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:minHeight="24dp"
+                android:tag="mono500"
+                android:text="@string/scan_active"
+                android:textColor="@color/color_scanner_ink"
+                android:textSize="12sp" />
 
             <Button
-                android:id="@+id/scan_cancel"
+                android:id="@+id/scan_enhance"
                 style="@style/Widget.R00thouse.Button.Secondary"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/touch"
-                android:layout_weight="1"
-                android:text="@string/scan_cancel" />
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/touch_min"
+                android:layout_marginTop="4dp"
+                android:text="@string/scan_preview_plain" />
 
             <Button
-                android:id="@+id/scan_manual"
-                style="@style/Widget.R00thouse.Button.Primary"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/touch"
-                android:layout_marginLeft="12dp"
-                android:layout_weight="1"
-                android:text="@string/scan_manual" />
+                android:id="@+id/scan_camera"
+                style="@style/Widget.R00thouse.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/touch_min"
+                android:layout_marginTop="4dp"
+                android:text="@string/scan_flip"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/scan_cancel"
+                    style="@style/Widget.R00thouse.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/touch"
+                    android:layout_weight="1"
+                    android:text="@string/scan_cancel" />
+
+                <Button
+                    android:id="@+id/scan_manual"
+                    style="@style/Widget.R00thouse.Button.Primary"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/touch"
+                    android:layout_marginLeft="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/scan_manual" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 

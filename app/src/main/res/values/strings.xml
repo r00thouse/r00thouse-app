@@ -18,7 +18,6 @@
 
     <!-- Scanner -->
     <string name="scan_title">Scan the sticker</string>
-    <string name="scan_hint">Point at the item’s QR sticker.</string>
     <string name="scan_manual">Enter code</string>
     <string name="scan_flip">Switch camera</string>
     <string name="scan_preview_plain">Normal preview</string>
