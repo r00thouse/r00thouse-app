@@ -3,13 +3,11 @@
     <string name="app_name">r00thouse</string>
 
     <!-- Home -->
-    <string name="home_title">Lend Things</string>
     <string name="home_lead">Review, lend or return hacklab gear.</string>
     <string name="home_lend">Lend something</string>
     <string name="home_return">Return something</string>
     <string name="home_review">Review something</string>
     <string name="home_section">Cosas</string>
-    <string name="home_scan_hint">Scan the item’s QR sticker</string>
     <string name="home_manual">Enter a code</string>
     <string name="home_footer_ok">Cosas connected</string>
     <string name="home_footer_checking">Checking Cosas…</string>

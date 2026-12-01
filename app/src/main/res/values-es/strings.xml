@@ -3,13 +3,11 @@
     <string name="app_name">r00thouse</string>
 
     <!-- Home -->
-    <string name="home_title">Préstate Cosas</string>
     <string name="home_lead">Revisa, presta o devuelve material del hacklab.</string>
     <string name="home_lend">Prestar algo</string>
     <string name="home_return">Devolver algo</string>
     <string name="home_review">Revisar algo</string>
     <string name="home_section">Cosas</string>
-    <string name="home_scan_hint">Escanea el QR del material</string>
     <string name="home_manual">Introducir un código</string>
     <string name="home_footer_ok">Cosas conectado</string>
     <string name="home_footer_checking">Consultando Cosas…</string>
