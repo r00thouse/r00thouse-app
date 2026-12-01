@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.ImageFormat
+import android.graphics.Rect
 import android.hardware.Camera
 import android.net.Uri
 import android.os.Build
@@ -13,6 +14,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -29,6 +31,8 @@ import bo.org.hacklab.r00thouse.core.SetupUri
 import bo.org.hacklab.r00thouse.core.Sounds
 import bo.org.hacklab.r00thouse.core.Typography
 import bo.org.hacklab.r00thouse.scan.AspectFrameLayout
+import bo.org.hacklab.r00thouse.scan.FocusRingView
+import bo.org.hacklab.r00thouse.scan.FocusTargets
 import bo.org.hacklab.r00thouse.scan.PreviewImageView
 import java.util.concurrent.Executors
 
@@ -49,6 +53,7 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     private var previewView: PreviewImageView? = null
     private var enhanceButton: TextView? = null
     private var previewFrame: AspectFrameLayout? = null
+    private var focusRing: FocusRingView? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val decodeExecutor = Executors.newSingleThreadExecutor()
@@ -73,8 +78,12 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     private var previewWidth = 0
     private var previewHeight = 0
     private var previewRotation = 0
+    private var mirrored = false
     private var statusReset: Runnable? = null
     private var autoFocusMode = false
+    private var canFocus = false
+    private var focusPending = false
+    private var resumeFocusMode: String? = null
     private var frameCount = 0
     private var frameWindowStart = 0L
 
@@ -101,6 +110,7 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         previewView = view.findViewById(R.id.scan_preview)
         enhanceButton = view.findViewById(R.id.scan_enhance)
         previewFrame = view.findViewById(R.id.scan_frame)
+        focusRing = view.findViewById(R.id.scan_focus_ring)
 
         view.findViewById<TextView>(R.id.scan_title).text = when (mode) {
             MODE_SETUP -> getString(R.string.setup_scan)
@@ -130,10 +140,14 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
             store.previewEnhanced = !store.previewEnhanced
             applyPreviewMode()
         }
-        // Tap the preview for an extra focus pass on cameras that do not run
-        // continuous autofocus.
-        surfaceView?.setOnClickListener { requestFocusNow() }
-        previewView?.setOnClickListener { requestFocusNow() }
+        // One tap handler for the whole frame: it covers the raw surface, the
+        // enhanced preview and the overlay, so the same code maps the tap point
+        // for the focus ring and for the camera's focus areas. Taps that land
+        // on the chrome or the buttons are swallowed by the views above.
+        previewFrame?.setOnTouchListener { tapView, event ->
+            if (event.action == MotionEvent.ACTION_UP) onPreviewTap(tapView, event)
+            true
+        }
         applyPreviewMode()
 
         val holder = surfaceView?.holder
@@ -294,6 +308,7 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
             )
             opened.setDisplayOrientation(displayOrientation(info.orientation, activity))
             previewRotation = displayOrientation(info.orientation, activity)
+            mirrored = info.facing == Camera.CameraInfo.CAMERA_FACING_FRONT
             previewView?.rotationDegrees = previewRotation
             applyPreviewAspect()
             if (previewWidth > 0 && previewHeight > 0) {
@@ -351,6 +366,10 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         torchOn = false
         previewWidth = 0
         previewHeight = 0
+        focusPending = false
+        canFocus = false
+        resumeFocusMode = null
+        focusRing?.clear()
     }
 
     private fun findCamera(facing: Int): Int? {
@@ -429,6 +448,7 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
 
     private fun chooseFocus(parameters: Camera.Parameters) {
         autoFocusMode = false
+        canFocus = false
         try {
             val modes = parameters.supportedFocusModes ?: return
             val mode = when {
@@ -445,16 +465,172 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
             // Auto and macro only focus when asked, so poll them while scanning.
             autoFocusMode = mode == Camera.Parameters.FOCUS_MODE_AUTO ||
                 mode == Camera.Parameters.FOCUS_MODE_MACRO
+            // Fixed focus cameras (the tablets' front camera) accept the call
+            // but never move the lens, so the tap reports it instead of
+            // pretending to hunt for focus.
+            canFocus = mode == Camera.Parameters.FOCUS_MODE_AUTO ||
+                mode == Camera.Parameters.FOCUS_MODE_MACRO ||
+                mode == Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE ||
+                mode == Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO
         } catch (ignored: Exception) {
         }
     }
 
-    private fun requestFocusNow() {
+    /**
+     * A tap on the preview: focus there if the camera can, otherwise say so
+     * once instead of leaving the tap silent on the fixed focus tablets.
+     */
+    private fun onPreviewTap(view: View, event: MotionEvent) {
         val current = camera ?: return
+        // The frame letterboxes the preview, and the ring is laid out as its
+        // sibling, so the ring's bounds are exactly the camera image's rect.
+        val reference = focusRing ?: view
+        val x = event.x - reference.left
+        val y = event.y - reference.top
+        if (x < 0f || y < 0f || x > reference.width || y > reference.height) return
+        focusRing?.show(x, y)
+        if (!canFocus) {
+            // Fixed focus cameras: say so once instead of leaving the tap
+            // silent, and drop the ring so it cannot look like it worked.
+            focusRing?.confirm(false)
+            reportNoAutofocus()
+            return
+        }
+        val point = FocusTargets.center(
+            x,
+            y,
+            reference.width,
+            reference.height,
+            previewRotation,
+            mirrored
+        )
+        requestFocusAt(current, point)
+    }
+
+    private fun requestFocusAt(current: Camera, point: FocusTargets.Point?) {
+        // A tap asks for one sweep, not for more hunting: continuous modes do
+        // not report back and ignore focus areas on many HALs, so the sweep
+        // itself runs in AUTO and the old mode comes back afterwards.
+        val sweep = beginFocusSweep(current, point)
+        // The app asks for focus itself from here on, so the tap must not land
+        // on top of the scheduled sweep and leave two of them queued.
+        handler.removeCallbacks(focusTick)
+        focusPending = true
+        // Some HALs never call back at all (the emulator's fake camera among
+        // them), which would otherwise leave the periodic sweep off for good.
+        handler.postDelayed(focusWatchdog, FOCUS_TIMEOUT_MS)
         try {
-            current.autoFocus { _, _ -> }
+            current.autoFocus { success, cam -> handler.post { onFocusDone(sweep, cam, success) } }
+        } catch (ignored: Exception) {
+            onFocusDone(sweep, current, false)
+        }
+    }
+
+    private fun onFocusDone(sweep: Boolean, cam: Camera, success: Boolean) {
+        handler.removeCallbacks(focusWatchdog)
+        focusPending = false
+        if (sweep) endFocusSweep(cam)
+        Log.d(TAG, "tap focus ${if (success) "ok" else "failed"}")
+        focusRing?.confirm(success)
+        if (!success) announceFocusFailed()
+        scheduleAutoFocus()
+    }
+
+    /** Runs when a HAL accepted autoFocus() but never reported a result. */
+    private val focusWatchdog = Runnable {
+        if (!focusPending) return@Runnable
+        focusPending = false
+        focusRing?.clear()
+        if (resumeFocusMode != null) camera?.let { endFocusSweep(it) }
+        scheduleAutoFocus()
+    }
+
+    /**
+     * Applies the tap point as the focus area and returns true when the camera
+     * was switched out of a continuous mode for this one sweep.
+     */
+    private fun beginFocusSweep(current: Camera, point: FocusTargets.Point?): Boolean {
+        var switched = false
+        try {
+            val parameters = current.parameters
+            if (point != null) applyFocusArea(parameters, point)
+            val mode = parameters.focusMode
+            if (mode == Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE ||
+                mode == Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO
+            ) {
+                val supported = parameters.supportedFocusModes ?: emptyList<String>()
+                val sweepMode = when {
+                    supported.contains(Camera.Parameters.FOCUS_MODE_AUTO) ->
+                        Camera.Parameters.FOCUS_MODE_AUTO
+                    supported.contains(Camera.Parameters.FOCUS_MODE_MACRO) ->
+                        Camera.Parameters.FOCUS_MODE_MACRO
+                    else -> null
+                }
+                if (sweepMode != null) {
+                    resumeFocusMode = mode
+                    parameters.focusMode = sweepMode
+                    switched = true
+                }
+            }
+            current.parameters = parameters
         } catch (ignored: Exception) {
         }
+        return switched
+    }
+
+    private fun endFocusSweep(current: Camera) {
+        val mode = resumeFocusMode ?: return
+        resumeFocusMode = null
+        try {
+            val parameters = current.parameters
+            parameters.focusMode = mode
+            current.parameters = parameters
+        } catch (ignored: Exception) {
+        }
+    }
+
+    /**
+     * Camera1 focus areas are worth a try but wildly inconsistent across HALs:
+     * some throw while the focus mode is continuous, the old driver on the
+     * tablets ignores them entirely. Any failure stays invisible.
+     */
+    private fun applyFocusArea(parameters: Camera.Parameters, point: FocusTargets.Point) {
+        if ((parameters.maxNumFocusAreas ?: 0) <= 0) return
+        val area = Camera.Area(
+            Rect(
+                (point.x - FOCUS_AREA_RADIUS).coerceIn(-1000, 1000),
+                (point.y - FOCUS_AREA_RADIUS).coerceIn(-1000, 1000),
+                (point.x + FOCUS_AREA_RADIUS).coerceIn(-1000, 1000),
+                (point.y + FOCUS_AREA_RADIUS).coerceIn(-1000, 1000)
+            ),
+            FOCUS_AREA_WEIGHT
+        )
+        parameters.focusAreas = listOf(area)
+        if (parameters.maxNumMeteringAreas > 0) {
+            parameters.meteringAreas = listOf(area)
+        }
+    }
+
+    private fun announceFocusFailed() {
+        showStatus(getString(R.string.scan_focus_failed), error = true)
+        resetStatusLater()
+    }
+
+    private fun reportNoAutofocus() {
+        showStatus(getString(R.string.scan_no_autofocus))
+        resetStatusLater()
+    }
+
+    /** Puts the status line back to "Scanner active" after a moment. */
+    private fun resetStatusLater() {
+        statusReset?.let { handler.removeCallbacks(it) }
+        val reset = Runnable {
+            if (!isAdded) return@Runnable
+            status?.setText(R.string.scan_active)
+            status?.setTextColor(requireContext().color(R.color.color_scanner_ink))
+        }
+        statusReset = reset
+        handler.postDelayed(reset, 2_500L)
     }
 
     private fun scheduleAutoFocus() {
@@ -465,9 +641,24 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     private fun tickAutoFocus() {
         if (!resumed || handled) return
         val current = camera ?: return
+        if (focusPending) {
+            // A tap is still in flight; give it its own turn.
+            if (camera === current) handler.postDelayed(focusTick, AUTO_FOCUS_MS)
+            return
+        }
+        focusPending = true
+        handler.postDelayed(focusWatchdog, FOCUS_TIMEOUT_MS)
         try {
-            current.autoFocus { _, _ -> }
+            current.autoFocus { _, cam ->
+                handler.post {
+                    if (cam !== camera) return@post
+                    handler.removeCallbacks(focusWatchdog)
+                    focusPending = false
+                }
+            }
         } catch (ignored: Exception) {
+            handler.removeCallbacks(focusWatchdog)
+            focusPending = false
         }
         if (camera === current) handler.postDelayed(focusTick, AUTO_FOCUS_MS)
     }
@@ -690,14 +881,7 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     private fun invalid() {
         Sounds.error(requireContext())
         showStatus(getString(R.string.scan_invalid), error = true)
-        statusReset?.let { handler.removeCallbacks(it) }
-        val reset = Runnable {
-            if (!isAdded) return@Runnable
-            status?.setText(R.string.scan_active)
-            status?.setTextColor(requireContext().color(R.color.color_scanner_ink))
-        }
-        statusReset = reset
-        handler.postDelayed(reset, 2_500L)
+        resetStatusLater()
     }
 
     private fun showStatus(message: String, error: Boolean = false) {
@@ -783,6 +967,13 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         private const val FRAME_BUFFERS = 4
         private const val MIN_DECODE_MS = 80L
         private const val AUTO_FOCUS_MS = 1_800L
+
+        /** Half-width of the tap focus box, in Camera1's -1000..1000 units. */
+        private const val FOCUS_AREA_RADIUS = 250
+        private const val FOCUS_AREA_WEIGHT = 1000
+
+        /** How long a HAL may take before the focus sweep is written off. */
+        private const val FOCUS_TIMEOUT_MS = 4_000L
 
         fun newInstance(mode: String): ScannerFragment {
             val fragment = ScannerFragment()

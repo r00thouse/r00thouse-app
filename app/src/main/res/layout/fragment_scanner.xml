@@ -29,6 +29,11 @@
                 android:id="@+id/scan_overlay"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
+
+            <bo.org.hacklab.r00thouse.scan.FocusRingView
+                android:id="@+id/scan_focus_ring"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
         </bo.org.hacklab.r00thouse.scan.AspectFrameLayout>
     </FrameLayout>
 
