@@ -157,6 +157,11 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     override fun onResume() {
         super.onResume()
         resumed = true
+        // The label is lit by the screen itself. With auto brightness the panel
+        // dims in a quiet hacklab and the front camera then returns almost black
+        // frames, so hold full brightness while scanning and hand it back on
+        // pause.
+        setScreenBrightness(1f)
         if (hasPermission()) {
             hidePermissionPanel()
             if (surfaceReady) startCamera()
@@ -170,8 +175,21 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
 
     override fun onPause() {
         resumed = false
+        setScreenBrightness(-1f)
         stopCamera()
         super.onPause()
+    }
+
+
+    private fun setScreenBrightness(value: Float) {
+        val activity = activity as? android.app.Activity ?: return
+        try {
+            val attributes = activity.window.attributes
+            if (attributes.screenBrightness == value) return
+            attributes.screenBrightness = value
+            activity.window.attributes = attributes
+        } catch (ignored: Exception) {
+        }
     }
 
     override fun onDestroyView() {
@@ -628,13 +646,10 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
      * frame does exactly one attempt, so the preview never waits on decoding.
      */
     private fun decodeFrame(luminance: ByteArray, width: Int, height: Int): String? {
-        val started = System.currentTimeMillis()
         try {
             return pipeline.decodeNext(luminance, width, height)
         } finally {
             decoding = false
-            val took = System.currentTimeMillis() - started
-            if (took > 250L) Log.d(TAG, "decode v${pipeline.lastVariant} ${width}x$height took ${took}ms")
         }
     }
 

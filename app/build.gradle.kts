@@ -23,6 +23,10 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "src/main/keepRules/rules.keep"
+            )
         }
         // Installable, non-debuggable build for the hacklab tablets. Same as
         // release but signed with the debug key so it can be installed with adb.

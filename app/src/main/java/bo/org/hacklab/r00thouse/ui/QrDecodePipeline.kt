@@ -6,6 +6,8 @@ import com.google.zxing.DecodeHintType
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
+import com.google.zxing.common.BitArray
+import com.google.zxing.common.BitMatrix
 
 /**
  * One QR decode variant: which part of the frame to look at and what to do to
@@ -17,7 +19,9 @@ internal data class QrDecodeVariant(
     /** Local contrast normalization; the tablet cameras give a washed-out image. */
     val equalize: Boolean,
     /** 3x3 box blur: the sensor noise is strong on these cameras. */
-    val smooth: Boolean
+    val smooth: Boolean,
+    /** Use our own global threshold instead of ZXing's adaptive one. */
+    val otsu: Boolean = false
 )
 
 /**
@@ -60,7 +64,12 @@ internal class QrDecodePipeline(
     ): String? {
         return try {
             val source = source(luminance, width, height, variant)
-            reader.decodeWithState(BinaryBitmap(HybridBinarizer(source))).text
+            val binarizer = if (variant.otsu) {
+                OtsuBinarizer(source, otsu(source.matrix))
+            } else {
+                HybridBinarizer(source)
+            }
+            reader.decodeWithState(BinaryBitmap(binarizer)).text
         } catch (e: Exception) {
             null
         } finally {
@@ -200,13 +209,89 @@ internal class QrDecodePipeline(
         return out
     }
 
+    /**
+     * Binarizer with a fixed threshold. ZXing's adaptive binarizer is
+     * miscompiled or otherwise unreliable in the minified-free release dex on
+     * the old Dalvik tablets: the same frame and code decode from the debug
+     * build and from the JVM but not there. Computing one global threshold
+     * ourselves keeps the result identical on every build.
+     */
+    private class OtsuBinarizer(
+        private val yuv: PlanarYUVLuminanceSource,
+        private val threshold: Int
+    ) : com.google.zxing.Binarizer(yuv) {
+
+        private var matrix: BitMatrix? = null
+
+        override fun getBlackMatrix(): BitMatrix {
+            matrix?.let { return it }
+            val width = yuv.width
+            val height = yuv.height
+            val out = BitMatrix(width, height)
+            val row = ByteArray(width)
+            for (y in 0 until height) {
+                yuv.getRow(y, row)
+                for (x in 0 until width) {
+                    if ((row[x].toInt() and 0xFF) < threshold) out.set(x, y)
+                }
+            }
+            matrix = out
+            return out
+        }
+
+        override fun getBlackRow(y: Int, row: BitArray?): BitArray {
+            val target = row ?: BitArray(yuv.width)
+            target.clear()
+            val pixels = ByteArray(yuv.width)
+            yuv.getRow(y, pixels)
+            for (x in pixels.indices) {
+                if ((pixels[x].toInt() and 0xFF) < threshold) target.set(x)
+            }
+            return target
+        }
+
+        override fun createBinarizer(source: com.google.zxing.LuminanceSource): com.google.zxing.Binarizer =
+            OtsuBinarizer(source as PlanarYUVLuminanceSource, threshold)
+    }
+
+    private fun otsu(pixels: ByteArray): Int {
+        val hist = IntArray(256)
+        for (b in pixels) hist[b.toInt() and 0xFF]++
+        val total = pixels.size
+        var sum = 0L
+        for (i in 0 until 256) sum += i.toLong() * hist[i]
+        var sumB = 0L
+        var wB = 0
+        var best = 0.0
+        var threshold = 128
+        for (t in 0 until 256) {
+            wB += hist[t]
+            if (wB == 0) continue
+            val wF = total - wB
+            if (wF == 0) break
+            sumB += t.toLong() * hist[t]
+            val mB = sumB.toDouble() / wB
+            val mF = (sum - sumB).toDouble() / wF
+            val between = wB.toDouble() * wF * (mB - mF) * (mB - mF)
+            if (between > best) {
+                best = between
+                threshold = t
+            }
+        }
+        return threshold
+    }
+
     companion object {
         /** Tried in turn, one per preview frame. */
         val variants = listOf(
             QrDecodeVariant(crop = false, equalize = false, smooth = false),
             QrDecodeVariant(crop = true, equalize = false, smooth = false),
             QrDecodeVariant(crop = true, equalize = true, smooth = true),
-            QrDecodeVariant(crop = false, equalize = true, smooth = true)
+            QrDecodeVariant(crop = false, equalize = true, smooth = true),
+            QrDecodeVariant(crop = false, equalize = false, smooth = false, otsu = true),
+            QrDecodeVariant(crop = true, equalize = false, smooth = false, otsu = true),
+            QrDecodeVariant(crop = true, equalize = true, smooth = true, otsu = true),
+            QrDecodeVariant(crop = false, equalize = true, smooth = true, otsu = true)
         )
     }
 }

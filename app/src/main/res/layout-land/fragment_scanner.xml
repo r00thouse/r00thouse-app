@@ -9,38 +9,6 @@
         android:layout_height="match_parent"
         android:orientation="horizontal">
 
-        <!-- The camera keeps the sensor's aspect ratio and takes every pixel
-             the side panel does not need. -->
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="#000000">
-
-            <bo.org.hacklab.r00thouse.scan.AspectFrameLayout
-                android:id="@+id/scan_frame"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center">
-
-                <SurfaceView
-                    android:id="@+id/scan_surface"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-
-                <bo.org.hacklab.r00thouse.scan.PreviewImageView
-                    android:id="@+id/scan_preview"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:visibility="gone" />
-
-                <bo.org.hacklab.r00thouse.scan.ScanOverlayView
-                    android:id="@+id/scan_overlay"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-            </bo.org.hacklab.r00thouse.scan.AspectFrameLayout>
-        </FrameLayout>
-
         <LinearLayout
             android:layout_width="300dp"
             android:layout_height="match_parent"
@@ -134,6 +102,38 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/scan_cancel" />
         </LinearLayout>
+        <!-- The camera keeps the sensor's aspect ratio and takes every pixel
+             the side panel does not need. -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#000000">
+
+            <bo.org.hacklab.r00thouse.scan.AspectFrameLayout
+                android:id="@+id/scan_frame"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center">
+
+                <SurfaceView
+                    android:id="@+id/scan_surface"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <bo.org.hacklab.r00thouse.scan.PreviewImageView
+                    android:id="@+id/scan_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
+
+                <bo.org.hacklab.r00thouse.scan.ScanOverlayView
+                    android:id="@+id/scan_overlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </bo.org.hacklab.r00thouse.scan.AspectFrameLayout>
+        </FrameLayout>
+
     </LinearLayout>
 
     <LinearLayout
