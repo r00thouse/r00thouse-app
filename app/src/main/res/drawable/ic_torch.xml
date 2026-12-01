@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Flashlight: one silhouette — a head that flares out to the lens and narrows
+  into the body. The old icon was a box stacked on a box with the body wider
+  than the head, which read as a battery or a server rack.
+
+  No lens line inside the head: at the 24dp the scanner shows, its 6 unit
+  height is all stroke, so the line merged into a solid block. The flare is the
+  cue that carries. Drawn in ink; the torch button tints it.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M9,3 L15,3 L15,9 L9,9 Z" android:strokeColor="#1F1F1F" android:strokeWidth="2" android:fillColor="@android:color/transparent"/>
-    <path android:pathData="M6,10 L18,10 L18,22 L6,22 Z" android:strokeColor="#1F1F1F" android:strokeWidth="2" android:fillColor="@android:color/transparent"/>
-    <path android:pathData="M10,14 L14,14 M10,18 L14,18" android:strokeColor="#1F1F1F" android:strokeWidth="2"/>
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:tint="#1F1F1F">
+    <path android:pathData="M5,3 L19,3 L15,9 L15,21 L9,21 L9,9 Z"
+        android:strokeColor="#1F1F1F" android:strokeWidth="2"
+        android:strokeLineJoin="miter" android:strokeLineCap="square"
+        android:fillColor="#00000000"/>
 </vector>

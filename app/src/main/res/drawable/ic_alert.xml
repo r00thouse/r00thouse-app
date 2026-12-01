@@ -3,7 +3,7 @@
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path android:pathData="M12,3 L22,20 L2,20 Z" android:strokeColor="#1F1F1F"
-        android:strokeWidth="2" android:fillColor="@android:color/transparent"/>
+        android:strokeWidth="2" android:fillColor="#00000000"/>
     <path android:pathData="M12,9 L12,14" android:strokeColor="#1F1F1F" android:strokeWidth="2.5"/>
     <path android:pathData="M12,16.5 L12,17.5" android:strokeColor="#1F1F1F" android:strokeWidth="2.5"/>
 </vector>
