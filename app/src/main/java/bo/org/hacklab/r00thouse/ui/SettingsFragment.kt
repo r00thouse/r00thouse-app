@@ -2,6 +2,7 @@ package bo.org.hacklab.r00thouse.ui
 
 import android.os.Build
 import android.os.Bundle
+import android.hardware.Camera
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -19,6 +20,7 @@ import bo.org.hacklab.r00thouse.api.Session
 import bo.org.hacklab.r00thouse.core.Diagnostics
 import bo.org.hacklab.r00thouse.core.LocaleHelper
 import bo.org.hacklab.r00thouse.core.Typography
+import bo.org.hacklab.r00thouse.scan.CameraChoice
 import bo.org.hacklab.r00thouse.ui.widget.SquareSwitch
 
 class SettingsFragment : Fragment(), MainActivity.BackHandler {
@@ -164,12 +166,33 @@ class SettingsFragment : Fragment(), MainActivity.BackHandler {
         }
     }
 
+    /**
+     * Offers only the cameras the device has: a phone with a single back
+     * camera must not present a Front choice that silently opens the back one.
+     */
     private fun renderCamera() {
         val front = view?.findViewById<TextView>(R.id.settings_cam_front) ?: return
         val back = view?.findViewById<TextView>(R.id.settings_cam_back) ?: return
+        val devices = cameraDevices()
+        val hasFront = CameraChoice.hasFacing(Camera.CameraInfo.CAMERA_FACING_FRONT, devices)
+        val hasBack = CameraChoice.hasFacing(Camera.CameraInfo.CAMERA_FACING_BACK, devices)
+        front.visibility = if (hasFront) View.VISIBLE else View.GONE
+        back.visibility = if (hasBack) View.VISIBLE else View.GONE
         val isBack = store.cameraFacing == "back"
         front.isSelected = !isBack
         back.isSelected = isBack
+    }
+
+    private fun cameraDevices(): List<CameraChoice.Device> {
+        return try {
+            (0 until Camera.getNumberOfCameras()).mapNotNull { id ->
+                val info = Camera.CameraInfo()
+                Camera.getCameraInfo(id, info)
+                CameraChoice.Device(id, info.facing)
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 
     private fun renderLanguage() {

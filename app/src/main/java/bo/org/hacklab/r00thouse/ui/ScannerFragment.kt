@@ -31,6 +31,7 @@ import bo.org.hacklab.r00thouse.core.SetupUri
 import bo.org.hacklab.r00thouse.core.Sounds
 import bo.org.hacklab.r00thouse.core.Typography
 import bo.org.hacklab.r00thouse.scan.AspectFrameLayout
+import bo.org.hacklab.r00thouse.scan.CameraChoice
 import bo.org.hacklab.r00thouse.scan.FocusRingView
 import bo.org.hacklab.r00thouse.scan.FocusTargets
 import bo.org.hacklab.r00thouse.scan.PreviewImageView
@@ -257,22 +258,11 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
             }
         }
         val savedId = if (mode == MODE_SETUP) store.setupCameraId else store.cameraId
-        val preferred = findCamera(defaultFacing)
-        val chosen = savedId.takeIf { cameraExists(it) }
-            ?: preferred
-            ?: findCamera(
-                if (defaultFacing == Camera.CameraInfo.CAMERA_FACING_FRONT) {
-                    Camera.CameraInfo.CAMERA_FACING_BACK
-                } else {
-                    Camera.CameraInfo.CAMERA_FACING_FRONT
-                }
-            )
+        val devices = cameraDevices()
+        val chosen = CameraChoice.pick(savedId, defaultFacing, devices)
         if (chosen == null) {
             showStatus(getString(R.string.scan_no_camera), error = true)
             return
-        }
-        if (savedId < 0 && preferred == null) {
-            showStatus(getString(R.string.scan_camera_fallback))
         }
         val info = Camera.CameraInfo()
         Camera.getCameraInfo(chosen, info)
@@ -372,15 +362,16 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         focusRing?.clear()
     }
 
-    private fun findCamera(facing: Int): Int? {
-        return try {
-            cameraIds().firstOrNull { id ->
+    /** Every camera on the device, as [CameraChoice] describes them. */
+    private fun cameraDevices(): List<CameraChoice.Device> {
+        return cameraIds().mapNotNull { id ->
+            try {
                 val info = Camera.CameraInfo()
                 Camera.getCameraInfo(id, info)
-                info.facing == facing
+                CameraChoice.Device(id, info.facing)
+            } catch (e: Exception) {
+                null
             }
-        } catch (e: Exception) {
-            null
         }
     }
 
@@ -392,8 +383,6 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
             emptyList()
         }
     }
-
-    private fun cameraExists(id: Int): Boolean = id >= 0 && id in cameraIds()
 
     private fun cameraLabel(id: Int): String {
         return try {

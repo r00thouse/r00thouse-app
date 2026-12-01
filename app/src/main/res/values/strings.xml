@@ -34,7 +34,6 @@
     <string name="scan_permission_title">Camera permission needed</string>
     <string name="scan_permission_text">Allow the camera to scan stickers, or enter the code by hand.</string>
     <string name="scan_permission_settings">Open Settings</string>
-    <string name="scan_camera_fallback">Preferred camera unavailable. Using another camera.</string>
     <string name="scan_no_camera">No camera available on this device.</string>
     <string name="scan_no_autofocus">This camera cannot focus. Hold the phone steady instead.</string>
     <string name="scan_focus_failed">Could not focus. Move a little closer and try again.</string>

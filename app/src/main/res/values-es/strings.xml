@@ -34,7 +34,6 @@
     <string name="scan_permission_title">Se necesita la cámara</string>
     <string name="scan_permission_text">Permite la cámara para escanear etiquetas o introduce el código a mano.</string>
     <string name="scan_permission_settings">Abrir Ajustes</string>
-    <string name="scan_camera_fallback">La cámara preferida no está disponible. Se usa otra.</string>
     <string name="scan_no_camera">Este dispositivo no tiene cámara.</string>
     <string name="scan_no_autofocus">Esta cámara no puede enfocar. Mantén el dispositivo quieto.</string>
     <string name="scan_focus_failed">No se pudo enfocar. Acércate un poco e inténtalo de nuevo.</string>
