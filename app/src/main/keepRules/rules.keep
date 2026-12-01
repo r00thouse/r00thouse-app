@@ -1,0 +1,6 @@
+# r00thouse keeps: the app is small and reflection-free, but keep the public
+# entry points of the libraries that touch them (ZXing, OkHttp platform calls).
+-keep class bo.org.hacklab.r00thouse.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn com.google.zxing.**

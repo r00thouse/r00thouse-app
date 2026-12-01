@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg"
+    android:orientation="vertical">
+
+    <bo.org.hacklab.r00thouse.ui.widget.SelvedgeView
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="480dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="@dimen/page_margin"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="@dimen/content_max">
+
+                <bo.org.hacklab.r00thouse.ui.widget.HexagonView
+                    android:id="@+id/result_stamp"
+                    android:layout_width="96dp"
+                    android:layout_height="112dp"
+                    android:contentDescription="@string/cd_check" />
+
+                <TextView
+                    android:id="@+id/result_outcome"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:gravity="center"
+                    android:tag="mono800"
+                    android:textColor="@color/color_text"
+                    android:textSize="@dimen/text_display" />
+
+                <TextView
+                    android:id="@+id/result_item"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:tag="mono500"
+                    android:textColor="@color/color_text"
+                    android:textSize="@dimen/text_title" />
+
+                <TextView
+                    android:id="@+id/result_code"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:tag="mono400"
+                    android:textColor="@color/color_text_dim"
+                    android:textSize="@dimen/text_caption" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="20dp"
+                    android:background="@color/color_seam" />
+
+                <TextView
+                    android:id="@+id/result_member"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="@color/color_text"
+                    android:textSize="@dimen/text_body" />
+
+                <TextView
+                    android:id="@+id/result_quantity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="@color/color_text_dim"
+                    android:textSize="@dimen/text_caption" />
+
+                <TextView
+                    android:id="@+id/result_due"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:textColor="@color/color_text_dim"
+                    android:textSize="@dimen/text_body" />
+
+                <TextView
+                    android:id="@+id/result_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:textColor="@color/color_text_dim"
+                    android:textSize="@dimen/text_caption"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/result_again"
+                    style="@style/Widget.R00thouse.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch"
+                    android:layout_marginTop="28dp"
+                    android:text="@string/result_again" />
+
+                <TextView
+                    android:id="@+id/result_countdown"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center"
+                    android:tag="mono400"
+                    android:textColor="@color/color_text_dim"
+                    android:textSize="12sp" />
+
+                <ProgressBar
+                    android:id="@+id/result_progress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:layout_marginTop="8dp"
+                    android:indeterminate="false"
+                    android:max="5000"
+                    android:progress="5000"
+                    android:progressBackgroundTint="@color/color_seam"
+                    android:progressTint="@color/color_primary" />
+            </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+</LinearLayout>

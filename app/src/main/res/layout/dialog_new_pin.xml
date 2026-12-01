@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/new_pin_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:tag="mono700"
+        android:text="@string/pin_new_title"
+        android:textColor="@color/color_text"
+        android:textSize="@dimen/text_headline" />
+
+    <TextView
+        android:id="@+id/new_pin_help"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/pin_new_help"
+        android:textColor="@color/color_text_dim"
+        android:textSize="@dimen/text_body" />
+
+    <EditText
+        android:id="@+id/new_pin_first"
+        style="@style/Widget.R00thouse.Input"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/touch"
+        android:layout_marginTop="16dp"
+        android:hint="@string/setup_pin"
+        android:inputType="number"
+        android:maxLength="6" />
+
+    <EditText
+        android:id="@+id/new_pin_second"
+        style="@style/Widget.R00thouse.Input"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/touch"
+        android:layout_marginTop="10dp"
+        android:hint="@string/setup_pin_confirm"
+        android:inputType="number"
+        android:maxLength="6" />
+
+    <TextView
+        android:id="@+id/new_pin_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/color_danger_text"
+        android:textSize="12sp" />
+
+    <Button
+        android:id="@+id/new_pin_save"
+        style="@style/Widget.R00thouse.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/touch"
+        android:layout_marginTop="12dp"
+        android:text="@string/common_ok" />
+</LinearLayout>

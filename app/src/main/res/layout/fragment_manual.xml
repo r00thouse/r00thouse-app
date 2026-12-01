@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp">
+
+        <ImageButton
+            android:id="@+id/manual_back"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/common_back"
+            android:padding="12dp"
+            android:rotation="180"
+            android:src="@drawable/ic_chevron" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:tag="mono700"
+            android:id="@+id/manual_title"
+                    android:text="@string/manual_title"
+            android:textColor="@color/color_text"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/page_margin"
+            android:paddingRight="@dimen/page_margin"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/manual_help"
+                android:textColor="@color/color_text_dim"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/manual_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:minHeight="56dp"
+                android:tag="mono700"
+                android:textColor="@color/color_text"
+                android:textSize="24sp" />
+
+            <TextView
+                android:id="@+id/manual_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:minHeight="20dp"
+                android:textColor="@color/color_danger_text"
+                android:textSize="12sp" />
+
+            <GridLayout
+                android:id="@+id/manual_keypad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:columnCount="6" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/manual_clear"
+                    style="@style/Widget.R00thouse.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/touch"
+                    android:layout_weight="1"
+                    android:text="@string/manual_clear" />
+
+                <Button
+                    android:id="@+id/manual_paste"
+                    style="@style/Widget.R00thouse.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/touch"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/manual_paste" />
+
+                <Button
+                    android:id="@+id/manual_backspace"
+                    style="@style/Widget.R00thouse.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/touch"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/pin_backspace"
+                    android:drawableLeft="@drawable/ic_backspace"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="8dp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/manual_continue"
+                style="@style/Widget.R00thouse.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/touch"
+                android:layout_marginTop="16dp"
+                android:enabled="false"
+                android:text="@string/manual_continue" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

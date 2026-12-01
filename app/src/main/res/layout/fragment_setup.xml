@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/setup_content"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="@dimen/page_margin"
+                android:paddingTop="32dp"
+                android:paddingRight="@dimen/page_margin"
+                android:paddingBottom="32dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="@dimen/content_max">
+
+                <ImageView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:contentDescription="@string/cd_logo"
+                    android:src="@drawable/logo_mark" />
+
+                <TextView
+                    style="@style/Text.R00thouse.Display"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:tag="mono800"
+                    android:text="@string/setup_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/setup_welcome"
+                    android:textColor="@color/color_text_dim"
+                    android:textSize="@dimen/text_body" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:tag="mono400"
+                    android:text="@string/setup_secure"
+                    android:textColor="@color/color_text_dim"
+                    android:textSize="12sp" />
+
+                <bo.org.hacklab.r00thouse.ui.widget.SeamView
+                    android:layout_width="match_parent"
+                    android:layout_height="20dp" />
+
+                <!-- Connect -->
+                <LinearLayout
+                    android:id="@+id/setup_page_connect"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:tag="mono700"
+                        android:text="@string/setup_connect"
+                        android:textColor="@color/color_text"
+                        android:textSize="@dimen/text_title" />
+
+                    <EditText
+                        android:id="@+id/setup_url"
+                        style="@style/Widget.R00thouse.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch"
+                        android:layout_marginTop="14dp"
+                        android:hint="@string/setup_url"
+                        android:inputType="textUri" />
+
+                    <EditText
+                        android:id="@+id/setup_token"
+                        style="@style/Widget.R00thouse.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch"
+                        android:layout_marginTop="10dp"
+                        android:hint="@string/setup_token"
+                        android:inputType="textPassword" />
+
+                    <Button
+                        android:id="@+id/setup_scan"
+                        style="@style/Widget.R00thouse.Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/setup_scan" />
+
+                    <Button
+                        android:id="@+id/setup_validate"
+                        style="@style/Widget.R00thouse.Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/setup_validate" />
+
+                    <TextView
+                        android:id="@+id/setup_connect_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:textColor="@color/color_text_dim"
+                        android:textSize="@dimen/text_caption" />
+
+                    <Button
+                        android:id="@+id/setup_next_connect"
+                        style="@style/Widget.R00thouse.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch"
+                        android:layout_marginTop="16dp"
+                        android:enabled="false"
+                        android:text="@string/setup_next" />
+                </LinearLayout>
+
+                <!-- PIN -->
+                <LinearLayout
+                    android:id="@+id/setup_page_pin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:tag="mono700"
+                        android:text="@string/setup_pin"
+                        android:textColor="@color/color_text"
+                        android:textSize="@dimen/text_title" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/setup_pin_help"
+                        android:textColor="@color/color_text_dim"
+                        android:textSize="@dimen/text_caption" />
+
+                    <EditText
+                        android:id="@+id/setup_pin_first"
+                        style="@style/Widget.R00thouse.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch"
+                        android:layout_marginTop="14dp"
+                        android:hint="@string/setup_pin"
+                        android:inputType="number"
+                        android:maxLength="6" />
+
+                    <EditText
+                        android:id="@+id/setup_pin_second"
+                        style="@style/Widget.R00thouse.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch"
+                        android:layout_marginTop="10dp"
+                        android:hint="@string/setup_pin_confirm"
+                        android:inputType="number"
+                        android:maxLength="6" />
+
+                    <TextView
+                        android:id="@+id/setup_pin_error"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/color_danger_text"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/setup_next_pin"
+                        style="@style/Widget.R00thouse.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/setup_next" />
+
+                    <Button
+                        android:id="@+id/setup_back_pin"
+                        style="@style/Widget.R00thouse.Button.Tertiary"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch_min"
+                        android:text="@string/setup_back" />
+                </LinearLayout>
+
+                <!-- Kiosk -->
+                <LinearLayout
+                    android:id="@+id/setup_page_kiosk"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:tag="mono700"
+                            android:text="@string/setup_kiosk"
+                            android:textColor="@color/color_text"
+                            android:textSize="@dimen/text_title" />
+
+                        <bo.org.hacklab.r00thouse.ui.widget.SquareSwitch
+                            android:id="@+id/setup_kiosk_switch"
+                            android:layout_width="48dp"
+                            android:layout_height="28dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/setup_kiosk_help"
+                        android:textColor="@color/color_text_dim"
+                        android:textSize="@dimen/text_body" />
+
+                    <Button
+                        android:id="@+id/setup_finish"
+                        style="@style/Widget.R00thouse.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch"
+                        android:layout_marginTop="24dp"
+                        android:text="@string/setup_finish" />
+
+                    <Button
+                        android:id="@+id/setup_back_kiosk"
+                        style="@style/Widget.R00thouse.Button.Tertiary"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/touch_min"
+                        android:text="@string/setup_back" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+</LinearLayout>

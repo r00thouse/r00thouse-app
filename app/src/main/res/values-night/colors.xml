@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Aguayo nocturno semantic aliases -->
+    <color name="color_bg">@color/noche</color>
+    <color name="color_panel">@color/noche_capa</color>
+    <color name="color_panel_raised">@color/noche_capa_alta</color>
+    <color name="color_text">@color/noche_texto</color>
+    <color name="color_text_dim">@color/noche_texto_dim</color>
+    <color name="color_border">@color/noche_linea</color>
+    <color name="color_border_soft">@color/noche_linea</color>
+    <color name="color_seam">@color/noche_linea</color>
+    <color name="color_primary">@color/noche_verde</color>
+    <color name="color_on_primary">#000000</color>
+    <color name="color_primary_text">@color/noche_verde</color>
+    <color name="color_primary_pressed">#0F9A00</color>
+    <color name="color_danger">@color/noche_egreso</color>
+    <color name="color_danger_text">@color/noche_egreso</color>
+    <color name="color_pending">@color/noche_pendiente</color>
+    <color name="color_pending_text">@color/noche_pendiente</color>
+    <color name="color_disabled">#73F1E9D8</color>
+    <color name="color_scrim">#B3000000</color>
+    <color name="color_scanner_chrome">@color/hilo</color>
+    <color name="color_scanner_ink">@color/negro</color>
+    <color name="color_error_wash">#26FF5A5A</color>
+    <color name="color_transparent">#00000000</color>
+</resources>

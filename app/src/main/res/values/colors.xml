@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- El Aguayo — raw brand materials -->
+    <color name="hilo">#F1E9D8</color>
+    <color name="hilo_deep">#E6D9BA</color>
+    <color name="hilo_line">#D8C9A3</color>
+    <color name="negro">#1F1F1F</color>
+    <color name="negro_soft">#4A463C</color>
+    <color name="verde">#17EF00</color>
+    <color name="verde_deep">#0B7700</color>
+    <color name="egreso">#FF5A5A</color>
+    <color name="egreso_deep">#A82A22</color>
+    <color name="pendiente">#FFAA00</color>
+    <color name="pendiente_deep">#8A5A00</color>
+    <color name="noche">#1F1F1F</color>
+    <color name="noche_capa">#2A2A25</color>
+    <color name="noche_capa_alta">#35352F</color>
+    <color name="noche_linea">#938B7D</color>
+    <color name="noche_texto">#F1E9D8</color>
+    <color name="noche_texto_dim">#BDB3A0</color>
+    <color name="noche_verde">#17EF00</color>
+    <color name="noche_egreso">#FF5A5A</color>
+    <color name="noche_pendiente">#FFAA00</color>
+
+    <!-- Light semantic aliases (Aguayo hilo) -->
+    <color name="color_bg">@color/hilo</color>
+    <color name="color_panel">@color/hilo_deep</color>
+    <color name="color_panel_raised">@color/hilo</color>
+    <color name="color_text">@color/negro</color>
+    <color name="color_text_dim">@color/negro_soft</color>
+    <color name="color_border">@color/negro</color>
+    <color name="color_border_soft">@color/hilo_line</color>
+    <color name="color_seam">@color/hilo_line</color>
+    <color name="color_primary">@color/verde</color>
+    <color name="color_on_primary">#000000</color>
+    <color name="color_primary_text">@color/verde_deep</color>
+    <color name="color_primary_pressed">@color/verde_deep</color>
+    <color name="color_danger">@color/egreso</color>
+    <color name="color_danger_text">@color/egreso_deep</color>
+    <color name="color_pending">@color/pendiente</color>
+    <color name="color_pending_text">@color/pendiente_deep</color>
+    <color name="color_disabled">#731F1F1F</color>
+    <color name="color_scrim">#991F1F1F</color>
+    <color name="color_scanner_chrome">@color/hilo</color>
+    <color name="color_scanner_ink">@color/negro</color>
+    <color name="color_error_wash">#14A82A22</color>
+    <color name="color_transparent">#00000000</color>
+</resources>

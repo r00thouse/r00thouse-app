@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">r00thouse</string>
+
+    <!-- Home -->
+    <string name="home_title">Préstate Cosas</string>
+    <string name="home_lead">Presta o devuelve material del hacklab.</string>
+    <string name="home_lend">Prestar algo</string>
+    <string name="home_return">Devolver algo</string>
+    <string name="home_scan_hint">Escanea el QR del material</string>
+    <string name="home_manual">Introducir un código</string>
+    <string name="home_footer_ok">Cosas conectado</string>
+    <string name="home_footer_checking">Consultando Cosas…</string>
+    <string name="home_footer_details">Detalles de conexión</string>
+    <string name="home_footer_offline">Sin conexión con Cosas</string>
+    <string name="home_footer_revoked">Token no válido</string>
+    <string name="home_footer_version">v%1$s</string>
+
+    <!-- Scanner -->
+    <string name="scan_title">Escanea la etiqueta</string>
+    <string name="scan_hint">Apunta al QR de la etiqueta del artículo.</string>
+    <string name="scan_manual">Introducir código</string>
+    <string name="scan_flip">Cambiar cámara</string>
+    <string name="scan_camera_label">Cámara: %1$s</string>
+    <string name="scan_camera_number">Cámara %1$d</string>
+    <string name="scan_torch">Linterna</string>
+    <string name="scan_cancel">Cancelar</string>
+    <string name="scan_invalid">Ese QR no es una etiqueta de Cosas.</string>
+    <string name="scan_active">Escáner activo</string>
+    <string name="scan_permission_title">Se necesita la cámara</string>
+    <string name="scan_permission_text">Permite la cámara para escanear etiquetas o introduce el código a mano.</string>
+    <string name="scan_permission_settings">Abrir Ajustes</string>
+    <string name="scan_camera_fallback">La cámara preferida no está disponible. Se usa otra.</string>
+    <string name="scan_no_camera">Este dispositivo no tiene cámara.</string>
+
+    <!-- Item card -->
+    <string name="item_unnamed">Artículo sin nombre</string>
+    <string name="item_shelf">En estantería: %1$d</string>
+    <string name="item_location">Ubicación: %1$s</string>
+    <string name="item_location_none">—</string>
+    <string name="item_status">Estado</string>
+    <string name="item_not_lendable">Este artículo no se puede prestar ahora.</string>
+    <string name="item_loading">Cargando artículo…</string>
+    <string name="item_quantity_shelf">%1$d en estante</string>
+    <string name="item_photo">Foto de %1$s</string>
+
+    <!-- Status -->
+    <string name="status_available">Disponible</string>
+    <string name="status_in_use">En uso</string>
+    <string name="status_broken">Roto</string>
+    <string name="status_missing">Perdido</string>
+    <string name="status_unknown">Desconocido</string>
+    <string name="status_overdue">Vencido</string>
+
+    <!-- Lend -->
+    <string name="lend_header">Prestar · %1$s</string>
+    <string name="lend_member">¿Quién se lo lleva?</string>
+    <string name="lend_search">Buscar persona</string>
+    <string name="lend_until">¿Hasta cuándo?</string>
+    <string name="lend_qty">Cantidad</string>
+    <string name="lend_confirm">Prestar</string>
+    <string name="lend_change">Cambiar</string>
+    <string name="lend_recent">Recientes</string>
+    <string name="lend_no_results">No aparece. Que inicie sesión una vez en Cosas.</string>
+    <string name="lend_members_loading">Cargando miembros…</string>
+    <string name="lend_members_error">No se pudieron cargar los miembros. Toca para reintentar.</string>
+    <string name="lend_scan_step">1 Escanear · 2 Quién · 3 Confirmar</string>
+    <string name="lend_hours_1">1 h</string>
+    <string name="lend_hours_4">4 h</string>
+    <string name="lend_hours_24">24 h</string>
+    <string name="lend_hours_168">1 sem</string>
+    <string name="lend_qty_minus">Menos cantidad</string>
+    <string name="lend_qty_plus">Más cantidad</string>
+    <string name="lend_in_progress">Prestando…</string>
+    <string name="lend_total">Total</string>
+
+    <!-- Members -->
+    <string name="member_inactive">Sin acceso: debe iniciar sesión en Cosas.</string>
+    <string name="member_not_found">No aparece. Que inicie sesión una vez en Cosas.</string>
+
+    <!-- Return -->
+    <string name="return_header">Devolver · %1$s</string>
+    <string name="return_open">Préstamos abiertos</string>
+    <string name="return_none">Este artículo no está prestado.</string>
+    <string name="return_none_help">La estantería ya debería estar al día.</string>
+    <string name="return_confirm">Marcar como devuelto</string>
+    <string name="return_dialog">¿Devolver «%1$s» de %2$s?</string>
+    <string name="return_loading">Cargando préstamos abiertos…</string>
+    <string name="return_since">desde %1$s</string>
+    <string name="return_due">vence %1$s</string>
+    <string name="return_no_due">sin vencimiento</string>
+    <string name="return_qty">%1$d unidades</string>
+    <string name="return_in_progress">Devolviendo…</string>
+    <string name="return_blocked">Este dispositivo no puede devolverlo. Avisa a un admin.</string>
+
+    <!-- Result -->
+    <string name="result_lent">Prestado</string>
+    <string name="result_returned">Devuelto</string>
+    <string name="result_again">Hacer otra cosa</string>
+    <string name="result_countdown">Volver al inicio en %1$d s</string>
+    <string name="result_due">Vence %1$s</string>
+    <string name="result_already">Ya estaba devuelto.</string>
+    <string name="result_member">Para %1$s</string>
+    <string name="result_quantity">Cantidad %1$d</string>
+    <string name="result_error_title">No se pudo terminar</string>
+
+    <!-- Errors -->
+    <string name="error_invalid_qr">Ese QR no es una etiqueta de Cosas.</string>
+    <string name="error_unknown">Código desconocido. ¿Es una etiqueta de Cosas?</string>
+    <string name="error_gone">Este artículo fue eliminado o la etiqueta fue retirada.</string>
+    <string name="error_token">Token no válido o revocado.</string>
+    <string name="error_forbidden">Este token no puede hacer esta operación.</string>
+    <string name="error_not_leaseable">Este artículo no se puede prestar.</string>
+    <string name="error_no_qty">No quedan unidades en la estantería.</string>
+    <string name="error_member_inactive">Sin acceso: debe iniciar sesión en Cosas.</string>
+    <string name="error_validation">Datos no válidos.</string>
+    <string name="error_rate">Demasiadas peticiones. Espera un momento.</string>
+    <string name="error_server">Cosas no está disponible.</string>
+    <string name="error_network">Sin conexión con Cosas.</string>
+    <string name="error_old_server">Actualiza Cosas en el servidor.</string>
+    <string name="error_unconfirmed_lend">No se pudo confirmar el préstamo.</string>
+    <string name="error_review_loans">Revisa los préstamos abiertos antes de reintentar.</string>
+    <string name="error_unconfirmed_return">No se pudo confirmar la devolución.</string>
+    <string name="error_retry">Reintentar</string>
+    <string name="error_home">Volver al inicio</string>
+    <string name="error_photo">Foto no disponible</string>
+
+    <!-- Setup -->
+    <string name="setup_title">Configurar este dispositivo</string>
+    <string name="setup_welcome">Convierte esta tablet en el puesto de préstamo del hacklab.</string>
+    <string name="setup_start">Empezar</string>
+    <string name="setup_connect">Conectar</string>
+    <string name="setup_scan">Escanear QR de configuración</string>
+    <string name="setup_manual">Introducir URL y token</string>
+    <string name="setup_url">URL base de la API</string>
+    <string name="setup_token">Token de Tablet</string>
+    <string name="setup_validate">Validar</string>
+    <string name="setup_validating">Consultando el servidor…</string>
+    <string name="setup_server_ok">Conectado a %1$s como «%2$s».</string>
+    <string name="setup_bad_scope">Este token no es de tipo Tablet.</string>
+    <string name="setup_old_server">Actualiza Cosas en el servidor.</string>
+    <string name="setup_bad_url">Introduce https://host o https://host/api/v1.</string>
+    <string name="setup_bad_token">Introduce el token de Tablet.</string>
+    <string name="setup_bad_qr">Ese QR no es de configuración.</string>
+    <string name="setup_pin">PIN de personal</string>
+    <string name="setup_pin_help">De 4 a 6 dígitos. Sin PIN por defecto.</string>
+    <string name="setup_pin_confirm">Repetir PIN</string>
+    <string name="setup_pin_mismatch">Los PIN no coinciden.</string>
+    <string name="setup_pin_length">Usa de 4 a 6 dígitos.</string>
+    <string name="setup_kiosk">Modo kiosco</string>
+    <string name="setup_kiosk_help">Oculta las barras del sistema, mantiene la pantalla encendida y bloquea Atrás. Puedes salir con el PIN.</string>
+    <string name="setup_done">Terminar</string>
+    <string name="setup_finish">Terminar configuración</string>
+    <string name="setup_back">Atrás</string>
+    <string name="setup_next">Continuar</string>
+    <string name="setup_secure">La configuración es privada: capturas bloqueadas.</string>
+    <string name="setup_reprovision">Reconfigurar</string>
+    <string name="setup_reprovision_confirm">¿Reemplazar la configuración, el PIN y los miembros recientes?</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_connection">Conexión</string>
+    <string name="settings_host">Servidor</string>
+    <string name="settings_token_name">Token</string>
+    <string name="settings_scope">Alcance</string>
+    <string name="settings_test">Probar conexión</string>
+    <string name="settings_test_ok">Conectado a %1$s.</string>
+    <string name="settings_test_fail">No se pudo conectar.</string>
+    <string name="settings_kiosk">Kiosco</string>
+    <string name="kiosk_label">Modo kiosco</string>
+    <string name="kiosk_home_hint">Para que Inicio vuelva a esta app, elígela como pantalla de inicio.</string>
+    <string name="kiosk_set_home">Usar como pantalla de inicio</string>
+    <string name="kiosk_home_chooser">Elige r00thouse en el selector de Inicio del sistema.</string>
+    <string name="kiosk_exit">Modo kiosco desactivado.</string>
+    <string name="settings_camera">Cámara</string>
+    <string name="camera_preference">Cámara preferida</string>
+    <string name="camera_front">Frontal</string>
+    <string name="camera_back">Trasera</string>
+    <string name="camera_test">Probar cámara</string>
+    <string name="settings_language">Idioma</string>
+    <string name="language_system">Sistema</string>
+    <string name="language_es">Español</string>
+    <string name="language_en">English</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="theme_system">Automático</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="settings_pin">PIN de personal</string>
+    <string name="settings_change_pin">Cambiar PIN</string>
+    <string name="settings_provision">Aprovisionamiento</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="about_version">Versión de la app</string>
+    <string name="about_build">Compilación</string>
+    <string name="about_api">API</string>
+    <string name="about_server">Versión del servidor</string>
+    <string name="about_server_unknown">No informada</string>
+    <string name="about_device">Dispositivo</string>
+    <string name="about_api_level">Android API</string>
+    <string name="settings_diagnostics">Diagnóstico</string>
+    <string name="diagnostics_view">Ver últimos eventos</string>
+    <string name="diagnostics_clear">Borrar registro</string>
+    <string name="diagnostics_empty">Todavía no hay eventos.</string>
+    <string name="diagnostics_title">Últimos 100 eventos</string>
+    <string name="settings_close">Cerrar</string>
+    <string name="settings_reprovision_warning">Esto borra el token, el PIN y los miembros recientes.</string>
+
+    <!-- PIN -->
+    <string name="pin_title">PIN de personal</string>
+    <string name="pin_help">Introduce el PIN de personal.</string>
+    <string name="pin_enter">Entrar</string>
+    <string name="pin_cancel">Cancelar</string>
+    <string name="pin_wrong">PIN incorrecto.</string>
+    <string name="pin_cooldown">Demasiados intentos. Espera %1$d s.</string>
+    <string name="pin_new_title">Nuevo PIN</string>
+    <string name="pin_new_help">Elige un PIN nuevo de 4 a 6 dígitos.</string>
+    <string name="pin_old_title">PIN actual</string>
+    <string name="pin_old_help">Introduce el PIN actual para continuar.</string>
+    <string name="pin_confirm_title">Repetir PIN nuevo</string>
+    <string name="pin_changed">PIN cambiado.</string>
+    <string name="pin_clear">Borrar</string>
+    <string name="pin_backspace">Retroceso</string>
+    <string name="pin_length">De 4 a 6 dígitos.</string>
+
+    <!-- Manual code -->
+    <string name="manual_title">Introducir el código</string>
+    <string name="manual_help">16 caracteres de la etiqueta. En grupos de cuatro.</string>
+    <string name="manual_paste">Pegar</string>
+    <string name="manual_clear">Borrar</string>
+    <string name="manual_continue">Continuar</string>
+    <string name="manual_cancel">Cancelar</string>
+    <string name="manual_incomplete">Introduce los 16 caracteres.</string>
+    <string name="manual_invalid">Ese no es un código de Cosas.</string>
+
+    <!-- Common -->
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_ok">OK</string>
+    <string name="common_retry">Reintentar</string>
+    <string name="common_close">Cerrar</string>
+    <string name="common_back">Atrás</string>
+    <string name="common_loading">Cargando…</string>
+    <string name="common_yes">Sí</string>
+    <string name="common_no">No</string>
+    <string name="common_unknown">Desconocido</string>
+    <string name="common_none">—</string>
+
+    <plurals name="units">
+        <item quantity="one">%1$d unidad</item>
+        <item quantity="other">%1$d unidades</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+
+    <!-- Content descriptions -->
+    <string name="cd_logo">Hacklab</string>
+    <string name="cd_chevron">Abrir</string>
+    <string name="cd_check">Correcto</string>
+    <string name="cd_alert">Error</string>
+    <string name="cd_hexagon">Marca de estado</string>
+    <string name="cd_settings">Ajustes</string>
+    <string name="cd_close">Cerrar</string>
+    <string name="cd_scan_icon">Escanear</string>
+</resources>
