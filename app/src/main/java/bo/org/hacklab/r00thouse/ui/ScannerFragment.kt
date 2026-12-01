@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Surface
 import android.view.SurfaceHolder
@@ -32,12 +33,15 @@ import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.PlanarYUVLuminanceSource
+import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.common.HybridBinarizer
 import java.util.concurrent.Executors
 
 /**
- * Camera1 + ZXing QR preview. Frames live only in memory, decode at most four
- * times a second, and the camera is released whenever the screen pauses.
+ * Camera1 + ZXing QR preview. The preview runs on its own buffers and is
+ * never blocked by decoding: frames are copied, handed back to the camera
+ * immediately, and decoded one at a time on a background thread. The camera
+ * releases whenever the screen pauses.
  */
 class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Callback {
 
@@ -73,6 +77,10 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     private var previewWidth = 0
     private var previewHeight = 0
     private var statusReset: Runnable? = null
+    private var attempts = 0
+    private var autoFocusMode = false
+    private var frameCount = 0
+    private var frameWindowStart = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -116,6 +124,9 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         }
         torchButton?.setOnClickListener { toggleTorch() }
         cameraButton?.setOnClickListener { cycleCamera() }
+        // Tap the preview for an extra focus pass on cameras that do not run
+        // continuous autofocus.
+        surfaceView?.setOnClickListener { requestFocusNow() }
 
         val holder = surfaceView?.holder
         holder?.addCallback(this)
@@ -237,11 +248,22 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
                 previewWidth = it.width
                 previewHeight = it.height
             }
+            tuneFrameRate(parameters)
             chooseFocus(parameters)
             opened.parameters = parameters
+            Log.d(
+                TAG,
+                "camera $chosen preview ${previewWidth}x$previewHeight focus ${parameters.focusMode}" +
+                    " previews ${parameters.supportedPreviewSizes?.joinToString { "${it.width}x${it.height}" }}" +
+                    " pictures ${parameters.supportedPictureSizes?.joinToString { "${it.width}x${it.height}" }}" +
+                    " zoom ${parameters.maxZoom} fps ${parameters.supportedPreviewFpsRange?.joinToString { "${it[0]}-${it[1]}" }}"
+            )
             opened.setDisplayOrientation(displayOrientation(info.orientation, activity))
-            opened.setPreviewCallback { data, cam ->
-                onFrame(data, cam)
+            if (previewWidth > 0 && previewHeight > 0) {
+                installFrameBuffers(opened)
+                opened.setPreviewCallbackWithBuffer { data, cam -> onFrame(data, cam) }
+            } else {
+                opened.setPreviewCallback { data, cam -> onFrame(data, cam) }
             }
             opened.startPreview()
         } catch (e: Exception) {
@@ -249,6 +271,7 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
             showStatus(getString(R.string.scan_no_camera), error = true)
             return
         }
+        scheduleAutoFocus()
         updateTorchButton()
         updateCameraButton()
     }
@@ -259,6 +282,7 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         if (!surfaceReady || holder.surface?.isValid != true) return
         try {
             current.setPreviewDisplay(holder)
+            installFrameBuffers(current)
             current.startPreview()
         } catch (e: Exception) {
             stopCamera()
@@ -266,9 +290,18 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         }
     }
 
+    private fun installFrameBuffers(cam: Camera) {
+        val frameBytes = previewWidth * previewHeight * 3 / 2
+        if (frameBytes <= 0) return
+        repeat(FRAME_BUFFERS) {
+            cam.addCallbackBuffer(ByteArray(frameBytes))
+        }
+    }
+
     private fun stopCamera() {
         val current = camera ?: return
         camera = null
+        handler.removeCallbacks(focusTick)
         try {
             current.setPreviewCallback(null)
             current.stopPreview()
@@ -320,14 +353,45 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         }
     }
 
+    /**
+     * Fixed-focus cameras cannot be sharpened by focusing, so pixels per QR
+     * module is the lever that is left: take the largest preview the HAL
+     * offers, capped so decoding stays affordable on the tablets' Atom CPU.
+     * The preview stays smooth because frames are copied and handed straight
+     * back while decoding runs off-thread.
+     */
     private fun choosePreviewSize(parameters: Camera.Parameters): Camera.Size? {
         val sizes = parameters.supportedPreviewSizes ?: return null
-        return sizes.filter { it.width * it.height >= 320 * 240 }
-            .minByOrNull { Math.abs(it.width * it.height - 640 * 480) }
-            ?: sizes.firstOrNull()
+        if (sizes.isEmpty()) return null
+        val usable = sizes.filter { it.width * it.height >= 320 * 240 }
+        val candidates = if (usable.isEmpty()) sizes else usable
+        return candidates
+            .filter { it.width.toLong() * it.height <= MAX_PREVIEW_PIXELS }
+            .maxByOrNull { it.width.toLong() * it.height }
+            ?: candidates.minByOrNull { it.width.toLong() * it.height }
+    }
+
+    /** Ask the HAL for a steady 30 fps range when it offers one. */
+    private fun tuneFrameRate(parameters: Camera.Parameters) {
+        try {
+            val ranges = parameters.supportedPreviewFpsRange ?: return
+            val best = ranges
+                .filter { it[Camera.Parameters.PREVIEW_FPS_MAX_INDEX] >= 24000 }
+                .maxByOrNull { it[Camera.Parameters.PREVIEW_FPS_MAX_INDEX] }
+                ?: return
+            parameters.setPreviewFpsRange(
+                best[Camera.Parameters.PREVIEW_FPS_MIN_INDEX],
+                best[Camera.Parameters.PREVIEW_FPS_MAX_INDEX]
+            )
+            // Helps some Camera1 HALs keep preview frames flowing while a
+            // still capture or a slow decode is pending.
+            parameters.setRecordingHint(true)
+        } catch (ignored: Exception) {
+        }
     }
 
     private fun chooseFocus(parameters: Camera.Parameters) {
+        autoFocusMode = false
         try {
             val modes = parameters.supportedFocusModes ?: return
             val mode = when {
@@ -336,12 +400,42 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
                 modes.contains(Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO) ->
                     Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO
                 modes.contains(Camera.Parameters.FOCUS_MODE_AUTO) -> Camera.Parameters.FOCUS_MODE_AUTO
+                // Close-range labels: macro focuses nearer than plain auto.
+                modes.contains(Camera.Parameters.FOCUS_MODE_MACRO) -> Camera.Parameters.FOCUS_MODE_MACRO
                 else -> null
             }
             if (mode != null) parameters.focusMode = mode
+            // Auto and macro only focus when asked, so poll them while scanning.
+            autoFocusMode = mode == Camera.Parameters.FOCUS_MODE_AUTO ||
+                mode == Camera.Parameters.FOCUS_MODE_MACRO
         } catch (ignored: Exception) {
         }
     }
+
+    private fun requestFocusNow() {
+        val current = camera ?: return
+        try {
+            current.autoFocus { _, _ -> }
+        } catch (ignored: Exception) {
+        }
+    }
+
+    private fun scheduleAutoFocus() {
+        handler.removeCallbacks(focusTick)
+        if (autoFocusMode && camera != null) handler.postDelayed(focusTick, AUTO_FOCUS_MS)
+    }
+
+    private fun tickAutoFocus() {
+        if (!resumed || handled) return
+        val current = camera ?: return
+        try {
+            current.autoFocus { _, _ -> }
+        } catch (ignored: Exception) {
+        }
+        if (camera === current) handler.postDelayed(focusTick, AUTO_FOCUS_MS)
+    }
+
+    private val focusTick = Runnable { tickAutoFocus() }
 
     private fun displayOrientation(cameraOrientation: Int, activity: android.app.Activity): Int {
         val rotation = if (Build.VERSION.SDK_INT >= 8) {
@@ -425,32 +519,117 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     // ---- Decode ----------------------------------------------------------
 
     private fun onFrame(data: ByteArray?, cam: Camera?) {
-        if (data == null || handled) return
+        if (data == null) return
         val now = System.currentTimeMillis()
-        if (now - lastFrameAt < 250L) return
-        lastFrameAt = now
         val width = previewWidth
         val height = previewHeight
-        if (width <= 0 || height <= 0 || data.size < width * height) return
-        if (decoding) return
+        frameCount++
+        if (frameWindowStart == 0L) frameWindowStart = now
+        val window = now - frameWindowStart
+        if (window >= 10000L) {
+            Log.d(TAG, "preview ${width}x$height ${frameCount * 1000L / window} fps")
+            frameCount = 0
+            frameWindowStart = now
+        }
+        val yLength = width * height
+        val busy = handled || decoding || width <= 0 || height <= 0 ||
+            data.size < yLength || now - lastFrameAt < MIN_DECODE_MS
+        if (busy) {
+            cam?.addCallbackBuffer(data)
+            return
+        }
+        lastFrameAt = now
         decoding = true
-        val luminance = data.copyOf(width * height)
+        val luminance = ByteArray(yLength)
+        System.arraycopy(data, 0, luminance, 0, yLength)
+        // Give the buffer back before decoding: the preview keeps running at
+        // full rate while the next frame is already in flight.
+        cam?.addCallbackBuffer(data)
         decodeExecutor.execute {
-            val text = try {
-                val source = PlanarYUVLuminanceSource(luminance, width, height, 0, 0, width, height, false)
-                val bitmap = BinaryBitmap(HybridBinarizer(source))
-                val result = reader.decodeWithState(bitmap)
-                result.text
-            } catch (e: Exception) {
-                null
-            } finally {
-                reader.reset()
-                decoding = false
+            val text = decodeFrame(luminance, width, height)
+            if (text != null) handler.post { onDecoded(text) }
+        }
+    }
+
+    /**
+     * One decode attempt per frame. A fixed-focus VGA sensor gives roughly two
+     * to three pixels per QR module, so the attempts cycle through the few
+     * things that still add signal: a centre crop matching the viewfinder
+     * marks (twice, since the user is told to aim there), a global binarizer
+     * for low-contrast scenes, and an unsharp pass for fixed-focus blur. Each
+     * frame does exactly one attempt, so the preview never waits on decoding.
+     */
+    private fun decodeFrame(luminance: ByteArray, width: Int, height: Int): String? {
+        val variant = attempts++ % DECODE_VARIANTS
+        val started = System.currentTimeMillis()
+        val side = (minOf(width, height) * ROI_FRACTION).toInt() and 0xFFFE
+        val left = (width - side) / 2
+        val top = (height - side) / 2
+        return try {
+            val bitmap = when (variant) {
+                1 -> BinaryBitmap(HybridBinarizer(roi(luminance, width, height, left, top, side)))
+                2 -> BinaryBitmap(
+                    GlobalHistogramBinarizer(
+                        PlanarYUVLuminanceSource(luminance, width, height, 0, 0, width, height, false)
+                    )
+                )
+                3 -> {
+                    val sharp = sharpen(luminance, width, left, top, side)
+                    BinaryBitmap(
+                        HybridBinarizer(
+                            PlanarYUVLuminanceSource(sharp, side, side, 0, 0, side, side, false)
+                        )
+                    )
+                }
+                else -> BinaryBitmap(
+                    HybridBinarizer(
+                        PlanarYUVLuminanceSource(luminance, width, height, 0, 0, width, height, false)
+                    )
+                )
             }
-            if (text != null) {
-                handler.post { onDecoded(text) }
+            reader.decodeWithState(bitmap).text
+        } catch (e: Exception) {
+            null
+        } finally {
+            reader.reset()
+            decoding = false
+            val took = System.currentTimeMillis() - started
+            if (took > 250L) Log.d(TAG, "decode v$variant ${width}x$height took ${took}ms")
+        }
+    }
+
+    private fun roi(
+        luminance: ByteArray,
+        width: Int,
+        height: Int,
+        left: Int,
+        top: Int,
+        side: Int
+    ) = PlanarYUVLuminanceSource(luminance, width, height, left, top, side, side, false)
+
+    /** 3x3 unsharp mask over the centre crop; cheap at 640x480. */
+    private fun sharpen(
+        luminance: ByteArray,
+        dataWidth: Int,
+        left: Int,
+        top: Int,
+        side: Int
+    ): ByteArray {
+        val out = ByteArray(side * side)
+        for (y in 0 until side) {
+            val row = (top + y) * dataWidth + left
+            val rowUp = if (y > 0) row - dataWidth else row
+            val rowDown = if (y < side - 1) row + dataWidth else row
+            for (x in 0 until side) {
+                val c = luminance[row + x].toInt() and 0xFF
+                val up = luminance[rowUp + x].toInt() and 0xFF
+                val down = luminance[rowDown + x].toInt() and 0xFF
+                val l = luminance[row + (if (x > 0) x - 1 else 0)].toInt() and 0xFF
+                val r = luminance[row + (if (x < side - 1) x + 1 else side - 1)].toInt() and 0xFF
+                out[y * side + x] = (5 * c - up - down - l - r).coerceIn(0, 255).toByte()
             }
         }
+        return out
     }
 
     private fun onDecoded(raw: String) {
@@ -570,6 +749,15 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         const val MODE_TEST = "test"
         private const val ARG_MODE = "mode"
         private const val REQUEST_CAMERA = 41
+        private const val TAG = "Scanner"
+
+        /** Cap that keeps decoding affordable on the tablets' Clover Trail CPUs. */
+        private const val MAX_PREVIEW_PIXELS = 1280L * 960L
+        private const val FRAME_BUFFERS = 4
+        private const val MIN_DECODE_MS = 80L
+        private const val DECODE_VARIANTS = 4
+        private const val ROI_FRACTION = 0.72f
+        private const val AUTO_FOCUS_MS = 1_800L
 
         fun newInstance(mode: String): ScannerFragment {
             val fragment = ScannerFragment()
