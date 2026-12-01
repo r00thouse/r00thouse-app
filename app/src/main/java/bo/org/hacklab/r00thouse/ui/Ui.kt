@@ -114,7 +114,7 @@ fun renderItemCard(root: View, item: Item?, code: String) {
             R.string.item_photo,
             item.name ?: context.getString(R.string.item_unnamed)
         )
-        Photos.load(context, item.code) { bitmap ->
+        Photos.load(context, item.code, item.mainPhotoUrl) { bitmap ->
             if (bitmap != null && photo.tag == item.code) {
                 photo.setImageBitmap(bitmap)
             }

@@ -766,6 +766,7 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     companion object {
         const val MODE_LEND = "lend"
         const val MODE_RETURN = "return"
+        const val MODE_REVIEW = "review"
         const val MODE_SETUP = "setup"
         const val MODE_TEST = "test"
         private const val ARG_MODE = "mode"

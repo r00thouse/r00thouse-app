@@ -35,11 +35,23 @@ data class Item(
     val code: String,
     val codePretty: String,
     val name: String?,
+    val category: String?,
+    val model: String?,
+    val serial: String?,
     val location: String?,
     val status: String,
     val qty: Int,
+    val qtyMode: String?,
     val photoCount: Int,
-    val leaseable: Boolean
+    val mainPhotoUrl: String?,
+    val leaseable: Boolean,
+    val forSale: Boolean,
+    val heldBy: String?,
+    val thanksTo: String?,
+    val notes: String?,
+    val createdAt: String?,
+    val updatedAt: String?,
+    val deleted: Boolean
 ) {
     val isBrokenOrMissing: Boolean
         get() = status == "broken" || status == "missing"
@@ -122,14 +134,31 @@ object Json {
         return Item(
             code = o.optString("code", fallbackCode).lowercase(),
             codePretty = o.optString("code_pretty", ""),
-            name = o.optString("name", "").takeIf { it.isNotBlank() },
-            location = o.optString("location", "").takeIf { it.isNotBlank() },
+            name = o.textOrNull("name"),
+            category = o.textOrNull("category"),
+            model = o.textOrNull("model"),
+            serial = o.textOrNull("serial"),
+            location = o.textOrNull("location"),
             status = o.optString("status", "unknown"),
             qty = o.optInt("qty", o.optInt("quantity", o.optInt("shelf_qty", 0))),
+            qtyMode = o.textOrNull("qty_mode"),
             photoCount = o.optInt("photo_count", 0),
-            leaseable = leaseable
+            mainPhotoUrl = o.textOrNull("main_photo_url"),
+            leaseable = leaseable,
+            forSale = o.optBoolean("for_sale", false),
+            heldBy = o.textOrNull("held_by"),
+            thanksTo = o.textOrNull("thanks_to"),
+            notes = o.textOrNull("notes"),
+            createdAt = o.textOrNull("created_at"),
+            updatedAt = o.textOrNull("updated_at"),
+            deleted = o.optBoolean("deleted", false)
         )
     }
+
+    /** optString turns a JSON null into the literal "null"; this does not. */
+    private fun JSONObject.textOrNull(key: String): String? =
+        if (isNull(key)) null
+        else optString(key, "").takeIf { it.isNotBlank() && it != "null" }
 
     fun leases(root: JSONObject): List<Lease> {
         val arr = root.optJSONArray("open") ?: root.optJSONArray("leases") ?: JSONArray()

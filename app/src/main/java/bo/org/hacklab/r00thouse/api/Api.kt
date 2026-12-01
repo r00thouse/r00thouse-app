@@ -79,7 +79,17 @@ object PhotoCache {
 
 object Photos {
 
-    fun load(context: Context, code: String, callback: (Bitmap?) -> Unit) {
+    /**
+     * Load the item's main photo. [mainPhotoUrl] comes from the item JSON, so
+     * the usual path is a single image request; older servers that do not
+     * send it still work through [ApiClient.firstPhotoUrl].
+     */
+    fun load(
+        context: Context,
+        code: String,
+        mainPhotoUrl: String? = null,
+        callback: (Bitmap?) -> Unit
+    ) {
         val cached = PhotoCache.get(code)
         if (cached != null) {
             callback(cached)
@@ -89,22 +99,28 @@ object Photos {
             callback(null)
             return
         }
-        ioLoad(api, code, callback)
+        ioLoad(api, code, mainPhotoUrl, callback)
     }
 
-    private fun ioLoad(api: ApiClient, code: String, callback: (Bitmap?) -> Unit) {
+    private fun ioLoad(
+        api: ApiClient,
+        code: String,
+        mainPhotoUrl: String?,
+        callback: (Bitmap?) -> Unit
+    ) {
         Api.io.execute {
             var bitmap: Bitmap? = null
             try {
-                val result = api.firstPhotoUrl(code)
-                if (result is ApiResult.Ok) {
-                    val url = result.value
-                    if (url != null && api.isAllowedPhotoUrl(url)) {
-                        api.httpClient().newCall(api.photoRequest(url)).execute().use { response ->
-                            if (response.isSuccessful) {
-                                val bytes = response.body()?.bytes()
-                                if (bytes != null) bitmap = decodeSampled(bytes)
-                            }
+                var url = mainPhotoUrl
+                if (url == null) {
+                    val result = api.firstPhotoUrl(code)
+                    if (result is ApiResult.Ok) url = result.value
+                }
+                if (url != null && api.isAllowedPhotoUrl(url)) {
+                    api.httpClient().newCall(api.photoRequest(url)).execute().use { response ->
+                        if (response.isSuccessful) {
+                            val bytes = response.body()?.bytes()
+                            if (bytes != null) bitmap = decodeSampled(bytes)
                         }
                     }
                 }

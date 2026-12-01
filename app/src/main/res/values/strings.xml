@@ -4,9 +4,11 @@
 
     <!-- Home -->
     <string name="home_title">Lend Things</string>
-    <string name="home_lead">Lend or return hacklab gear.</string>
+    <string name="home_lead">Review, lend or return hacklab gear.</string>
     <string name="home_lend">Lend something</string>
     <string name="home_return">Return something</string>
+    <string name="home_review">Review something</string>
+    <string name="home_section">Cosas</string>
     <string name="home_scan_hint">Scan the item’s QR sticker</string>
     <string name="home_manual">Enter a code</string>
     <string name="home_footer_ok">Cosas connected</string>
@@ -94,6 +96,24 @@
     <string name="return_qty">%1$d units</string>
     <string name="return_in_progress">Returning…</string>
     <string name="return_blocked">The device cannot return this item. Ask an admin.</string>
+
+    <!-- Review -->
+    <string name="review_header">Review · %1$s</string>
+    <string name="review_field_location">Location</string>
+    <string name="review_field_category">Category</string>
+    <string name="review_field_model">Model</string>
+    <string name="review_field_serial">Serial</string>
+    <string name="review_field_held_by">Held by</string>
+    <string name="review_field_thanks_to">Thanks to</string>
+    <string name="review_field_qty">Quantity</string>
+    <string name="review_field_for_sale">For sale</string>
+    <string name="review_field_leaseable">Lendable</string>
+    <string name="review_field_photos">Photos</string>
+    <string name="review_field_created">Added</string>
+    <string name="review_field_updated">Updated</string>
+    <string name="review_field_notes">Notes</string>
+    <string name="review_field_deleted">Deleted</string>
+    <string name="review_qty_in_bin">%1$d in the bin</string>
 
     <!-- Result -->
     <string name="result_lent">Lent</string>

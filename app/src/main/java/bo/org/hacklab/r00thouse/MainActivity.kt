@@ -32,6 +32,7 @@ import bo.org.hacklab.r00thouse.ui.PinDialog
 import bo.org.hacklab.r00thouse.ui.ResultData
 import bo.org.hacklab.r00thouse.ui.ResultFragment
 import bo.org.hacklab.r00thouse.ui.ReturnFragment
+import bo.org.hacklab.r00thouse.ui.ReviewFragment
 import bo.org.hacklab.r00thouse.ui.ScannerFragment
 import bo.org.hacklab.r00thouse.ui.SettingsFragment
 import bo.org.hacklab.r00thouse.ui.SetupFragment
@@ -199,10 +200,10 @@ class MainActivity : AppCompatActivity(), PinDialog.Listener {
         clearFlow()
         setSecure(false)
         setIdleEnabled(true)
-        val fragment = if (mode == ScannerFragment.MODE_RETURN) {
-            ReturnFragment.newInstance(code)
-        } else {
-            LendFragment.newInstance(code)
+        val fragment = when (mode) {
+            ScannerFragment.MODE_RETURN -> ReturnFragment.newInstance(code)
+            ScannerFragment.MODE_REVIEW -> ReviewFragment.newInstance(code)
+            else -> LendFragment.newInstance(code)
         }
         push(fragment)
     }

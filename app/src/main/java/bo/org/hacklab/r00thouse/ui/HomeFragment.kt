@@ -39,6 +39,9 @@ class HomeFragment : Fragment() {
             setOnClickListener { activity.requestStaffAction() }
         }
 
+        view.findViewById<View>(R.id.home_review).setOnClickListener {
+            activity.openScanner(ScannerFragment.MODE_REVIEW)
+        }
         view.findViewById<View>(R.id.home_lend).setOnClickListener {
             activity.openScanner(ScannerFragment.MODE_LEND)
         }
@@ -50,12 +53,17 @@ class HomeFragment : Fragment() {
                 .setTitle(R.string.home_manual)
                 .setItems(
                     arrayOf(
+                        getString(R.string.home_review),
                         getString(R.string.home_lend),
                         getString(R.string.home_return)
                     )
                 ) { _, which ->
                     activity.openManual(
-                        if (which == 0) ScannerFragment.MODE_LEND else ScannerFragment.MODE_RETURN
+                        when (which) {
+                            0 -> ScannerFragment.MODE_REVIEW
+                            1 -> ScannerFragment.MODE_LEND
+                            else -> ScannerFragment.MODE_RETURN
+                        }
                     )
                 }
                 .show()
