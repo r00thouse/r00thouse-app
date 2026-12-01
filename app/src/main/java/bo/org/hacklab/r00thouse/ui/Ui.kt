@@ -132,7 +132,7 @@ fun dp(context: Context, value: Float): Int = (value * context.resources.display
 
 /**
  * Three-second (or caller-chosen) long press. The stock long-press timeout is
- * too short for the Home title gesture, so the timer is explicit.
+ * too short for the Home staff gesture, so the timer is explicit.
  */
 fun View.attachLongPress(durationMs: Long, action: () -> Unit) {
     val handler = Handler(Looper.getMainLooper())

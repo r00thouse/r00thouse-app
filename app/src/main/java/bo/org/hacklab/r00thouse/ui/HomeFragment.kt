@@ -68,7 +68,7 @@ class HomeFragment : Fragment() {
                 }
                 .show()
         }
-        view.findViewById<View>(R.id.home_title)
+        view.findViewById<View>(R.id.home_wordmark)
             .attachLongPress(3_000L) { activity.requestStaffAction() }
 
         footerText = view.findViewById(R.id.home_footer_text)

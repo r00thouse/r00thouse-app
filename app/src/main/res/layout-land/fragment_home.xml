@@ -73,15 +73,6 @@
                     android:layout_marginTop="8dp" />
 
                 <TextView
-                    android:id="@+id/home_title"
-                    style="@style/Text.R00thouse.Display"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:tag="mono800"
-                    android:text="@string/home_title" />
-
-                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -137,13 +128,6 @@
                             android:textColor="@color/color_text"
                             android:textSize="@dimen/text_title" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/home_scan_hint"
-                            android:textColor="@color/color_text_dim"
-                            android:textSize="@dimen/text_caption" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -179,13 +163,6 @@
                             android:textColor="@color/color_text"
                             android:textSize="@dimen/text_title" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/home_scan_hint"
-                            android:textColor="@color/color_text_dim"
-                            android:textSize="@dimen/text_caption" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -221,13 +198,6 @@
                             android:textColor="@color/color_text"
                             android:textSize="@dimen/text_title" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/home_scan_hint"
-                            android:textColor="@color/color_text_dim"
-                            android:textSize="@dimen/text_caption" />
                     </LinearLayout>
                 </LinearLayout>
 
