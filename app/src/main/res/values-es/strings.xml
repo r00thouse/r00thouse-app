@@ -21,6 +21,8 @@
     <string name="scan_hint">Apunta al QR de la etiqueta del artículo.</string>
     <string name="scan_manual">Introducir código</string>
     <string name="scan_flip">Cambiar cámara</string>
+    <string name="scan_preview_plain">Vista normal</string>
+    <string name="scan_preview_enhanced">Vista mejorada</string>
     <string name="scan_camera_label">Cámara: %1$s</string>
     <string name="scan_camera_number">Cámara %1$d</string>
     <string name="scan_torch">Linterna</string>

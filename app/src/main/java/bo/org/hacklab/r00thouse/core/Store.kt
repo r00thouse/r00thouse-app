@@ -97,6 +97,15 @@ class Store(context: Context) {
         set(value) = prefs.edit().putInt(KEY_CAMERA_ID, value).apply()
 
     /**
+     * Draw the camera frames ourselves with a contrast curve instead of letting
+     * the SurfaceView show the raw preview. Costs a little CPU per frame; the
+     * decoding path is the same in both modes.
+     */
+    var previewEnhanced: Boolean
+        get() = prefs.getBoolean(KEY_PREVIEW_ENHANCED, false)
+        set(value) = prefs.edit().putBoolean(KEY_PREVIEW_ENHANCED, value).apply()
+
+    /**
      * Camera chosen while scanning a provisioning QR. Kept apart from the
      * lending preference so setup defaults to the back camera without
      * changing which camera the item scanners use.
@@ -163,6 +172,7 @@ class Store(context: Context) {
         private const val KEY_KIOSK = "kiosk"
         private const val KEY_CAMERA_FACING = "camera_facing"
         private const val KEY_CAMERA_ID = "camera_id"
+        private const val KEY_PREVIEW_ENHANCED = "preview_enhanced"
         private const val KEY_SETUP_CAMERA_ID = "setup_camera_id"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_THEME = "theme"

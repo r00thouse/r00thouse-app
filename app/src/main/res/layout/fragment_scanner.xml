@@ -4,15 +4,33 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <SurfaceView
-        android:id="@+id/scan_surface"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent">
 
-    <bo.org.hacklab.r00thouse.scan.ScanOverlayView
-        android:id="@+id/scan_overlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        <bo.org.hacklab.r00thouse.scan.AspectFrameLayout
+            android:id="@+id/scan_frame"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center">
+
+            <SurfaceView
+                android:id="@+id/scan_surface"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <bo.org.hacklab.r00thouse.scan.PreviewImageView
+                android:id="@+id/scan_preview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <bo.org.hacklab.r00thouse.scan.ScanOverlayView
+                android:id="@+id/scan_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </bo.org.hacklab.r00thouse.scan.AspectFrameLayout>
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -88,6 +106,14 @@
             android:text="@string/scan_active"
             android:textColor="@color/color_scanner_ink"
             android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/scan_enhance"
+            style="@style/Widget.R00thouse.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginBottom="8dp"
+            android:text="@string/scan_preview_plain" />
 
         <LinearLayout
             android:layout_width="match_parent"

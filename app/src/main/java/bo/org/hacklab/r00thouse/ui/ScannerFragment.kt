@@ -28,6 +28,8 @@ import bo.org.hacklab.r00thouse.core.CodeParser
 import bo.org.hacklab.r00thouse.core.SetupUri
 import bo.org.hacklab.r00thouse.core.Sounds
 import bo.org.hacklab.r00thouse.core.Typography
+import bo.org.hacklab.r00thouse.scan.AspectFrameLayout
+import bo.org.hacklab.r00thouse.scan.PreviewImageView
 import java.util.concurrent.Executors
 
 /**
@@ -44,9 +46,13 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     private var permissionPanel: View? = null
     private var torchButton: View? = null
     private var cameraButton: TextView? = null
+    private var previewView: PreviewImageView? = null
+    private var enhanceButton: TextView? = null
+    private var previewFrame: AspectFrameLayout? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val decodeExecutor = Executors.newSingleThreadExecutor()
+    private val previewExecutor = Executors.newSingleThreadExecutor()
     private val pipeline = QrDecodePipeline()
 
     private var camera: Camera? = null
@@ -57,11 +63,16 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     private var handled = false
     @Volatile
     private var decoding = false
+    @Volatile
+    private var rendering = false
+    private var renderScratch: ByteArray? = null
+    private var enhancedPreview = false
     private var lastFrameAt = 0L
     private var lastCode: String? = null
     private var lastCodeAt = 0L
     private var previewWidth = 0
     private var previewHeight = 0
+    private var previewRotation = 0
     private var statusReset: Runnable? = null
     private var autoFocusMode = false
     private var frameCount = 0
@@ -87,6 +98,9 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         permissionPanel = view.findViewById(R.id.scan_permission)
         torchButton = view.findViewById(R.id.scan_torch)
         cameraButton = view.findViewById(R.id.scan_camera)
+        previewView = view.findViewById(R.id.scan_preview)
+        enhanceButton = view.findViewById(R.id.scan_enhance)
+        previewFrame = view.findViewById(R.id.scan_frame)
 
         view.findViewById<TextView>(R.id.scan_title).text = when (mode) {
             MODE_SETUP -> getString(R.string.setup_scan)
@@ -109,9 +123,18 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         }
         torchButton?.setOnClickListener { toggleTorch() }
         cameraButton?.setOnClickListener { cycleCamera() }
+        // The visible preview can be the raw SurfaceView or our own contrast
+        // stretched copy; decoding is unaffected either way.
+        enhanceButton?.setOnClickListener {
+            val store = (activity as? MainActivity)?.store ?: return@setOnClickListener
+            store.previewEnhanced = !store.previewEnhanced
+            applyPreviewMode()
+        }
         // Tap the preview for an extra focus pass on cameras that do not run
         // continuous autofocus.
         surfaceView?.setOnClickListener { requestFocusNow() }
+        previewView?.setOnClickListener { requestFocusNow() }
+        applyPreviewMode()
 
         val holder = surfaceView?.holder
         holder?.addCallback(this)
@@ -154,6 +177,13 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     override fun onDestroyView() {
         handler.removeCallbacksAndMessages(null)
         decodeExecutor.shutdownNow()
+        // Release the preview bitmap after any in-flight frame finished with it.
+        val view = previewView
+        if (view != null) {
+            previewExecutor.execute { view.release() }
+        }
+        previewExecutor.shutdown()
+        rendering = false
         surfaceView?.holder?.removeCallback(this)
         super.onDestroyView()
     }
@@ -244,6 +274,9 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
                     " zoom ${parameters.maxZoom} fps ${parameters.supportedPreviewFpsRange?.joinToString { "${it[0]}-${it[1]}" }}"
             )
             opened.setDisplayOrientation(displayOrientation(info.orientation, activity))
+            previewRotation = displayOrientation(info.orientation, activity)
+            previewView?.rotationDegrees = previewRotation
+            applyPreviewAspect()
             if (previewWidth > 0 && previewHeight > 0) {
                 installFrameBuffers(opened)
                 opened.setPreviewCallbackWithBuffer { data, cam -> onFrame(data, cam) }
@@ -517,8 +550,10 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
             frameWindowStart = now
         }
         val yLength = width * height
-        val busy = handled || decoding || width <= 0 || height <= 0 ||
-            data.size < yLength || now - lastFrameAt < MIN_DECODE_MS
+        val sized = !handled && width > 0 && height > 0 && data.size >= yLength
+        if (sized && enhancedPreview) renderPreview(data, yLength)
+        val busy = handled || decoding || !sized ||
+            now - lastFrameAt < MIN_DECODE_MS
         if (busy) {
             cam?.addCallbackBuffer(data)
             return
@@ -534,6 +569,56 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
             val text = decodeFrame(luminance, width, height)
             if (text != null) handler.post { onDecoded(text) }
         }
+    }
+
+    /**
+     * Software preview: copy the Y plane and let [PreviewImageView] stretch it
+     * on the render thread. Frames are dropped while a render is in flight, so
+     * the camera callback never blocks; one 640x480 frame costs ~5 ms there.
+     */
+    private fun renderPreview(data: ByteArray, yLength: Int) {
+        val view = previewView ?: return
+        if (rendering) return
+        val width = previewWidth
+        val height = previewHeight
+        var scratch = renderScratch
+        if (scratch == null || scratch.size != yLength) {
+            scratch = ByteArray(yLength)
+            renderScratch = scratch
+        }
+        System.arraycopy(data, 0, scratch, 0, yLength)
+        val frame = scratch
+        rendering = true
+        previewExecutor.execute {
+            try {
+                view.submit(frame, width, height)
+            } finally {
+                rendering = false
+            }
+        }
+    }
+
+    private fun applyPreviewMode() {
+        val activity = activity as? MainActivity ?: return
+        enhancedPreview = activity.store.previewEnhanced
+        previewView?.visibility = if (enhancedPreview) View.VISIBLE else View.GONE
+        enhanceButton?.setText(
+            if (enhancedPreview) R.string.scan_preview_plain else R.string.scan_preview_enhanced
+        )
+        applyPreviewAspect()
+    }
+
+    private fun applyPreviewAspect() {
+        if (previewWidth <= 0 || previewHeight <= 0) return
+        // setDisplayOrientation rotates the frames, so a 90° preview is taller
+        // than the sensor's landscape buffer.
+        val rotated = previewRotation % 180 != 0
+        previewFrame?.aspect = if (rotated) {
+            previewHeight.toFloat() / previewWidth.toFloat()
+        } else {
+            previewWidth.toFloat() / previewHeight.toFloat()
+        }
+        previewFrame?.requestLayout()
     }
 
     /**

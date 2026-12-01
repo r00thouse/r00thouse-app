@@ -21,6 +21,8 @@
     <string name="scan_hint">Point at the item’s QR sticker.</string>
     <string name="scan_manual">Enter code</string>
     <string name="scan_flip">Switch camera</string>
+    <string name="scan_preview_plain">Normal preview</string>
+    <string name="scan_preview_enhanced">Enhanced preview</string>
     <string name="scan_camera_label">Camera: %1$s</string>
     <string name="scan_camera_number">Camera %1$d</string>
     <string name="scan_torch">Torch</string>
