@@ -96,9 +96,11 @@ class ReturnFragment : Fragment(), MainActivity.BackHandler {
                     )
                     renderItemCard(itemCard, result.value, code)
                     itemCard.visibility = View.VISIBLE
+                    view?.let { ItemPhotoPane.show(it, result.value) }
                 }
                 is ApiResult.Err -> {
                     itemCard.visibility = View.GONE
+                    view?.let { ItemPhotoPane.show(it, null) }
                     banner.text = result.error.text(requireContext())
                     banner.visibility = View.VISIBLE
                     if (result.error.kind == ApiError.Kind.UNAUTHORIZED ||

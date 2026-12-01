@@ -155,7 +155,14 @@ class MainActivity : AppCompatActivity(), PinDialog.Listener {
     }
 
     fun goHome() {
-        supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        val manager = supportFragmentManager
+        manager.popBackStack(
+            null,
+            androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE
+        )
+        // Drop the old screen now, not after the next frame, so its views (a
+        // camera surface, for instance) cannot outlive the navigation.
+        if (!manager.isDestroyed) manager.executePendingTransactions()
         val current = currentFragment()
         if (current is HomeFragment) {
             setIdleEnabled(false)
@@ -216,10 +223,14 @@ class MainActivity : AppCompatActivity(), PinDialog.Listener {
     }
 
     private fun clearFlow() {
-        supportFragmentManager.popBackStack(
+        val manager = supportFragmentManager
+        manager.popBackStack(
             null,
             androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE
         )
+        // Fragments and their surfaces must be gone before the next screen is
+        // pushed; otherwise a camera preview can linger above it.
+        if (!manager.isDestroyed) manager.executePendingTransactions()
     }
 
     fun onSetupComplete() {

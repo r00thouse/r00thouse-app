@@ -202,6 +202,7 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         }
         previewExecutor.shutdown()
         rendering = false
+        surfaceView?.visibility = View.GONE
         surfaceView?.holder?.removeCallback(this)
         super.onDestroyView()
     }
@@ -679,6 +680,10 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         handled = true
         Sounds.scan(requireContext())
         stopCamera()
+        // A SurfaceView has its own window layer: hide it before the fragment
+        // switch so the last camera frame cannot stay on top of the next screen.
+        surfaceView?.visibility = View.GONE
+        previewView?.visibility = View.GONE
         (activity as? MainActivity)?.openCode(code, mode)
     }
 

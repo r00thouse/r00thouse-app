@@ -138,6 +138,7 @@ class LendFragment : Fragment(), MainActivity.BackHandler {
                     title.text = getString(R.string.lend_header, result.value.codePretty.ifBlank { CodeParser.pretty(code) })
                     renderItemCard(itemCard, result.value, code)
                     itemCard.visibility = View.VISIBLE
+                    view?.let { ItemPhotoPane.show(it, result.value) }
                     configureQty()
                     if (result.value.canLend) {
                         setBanner(null)
@@ -154,6 +155,7 @@ class LendFragment : Fragment(), MainActivity.BackHandler {
                     item = null
                     itemCard.visibility = View.GONE
                     setBanner(result.error.text(requireContext()))
+                    view?.let { ItemPhotoPane.show(it, null) }
                     blockAction(result.error)
                 }
             }

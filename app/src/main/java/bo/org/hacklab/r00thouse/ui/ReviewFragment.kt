@@ -35,9 +35,9 @@ class ReviewFragment : Fragment(), MainActivity.BackHandler {
     private lateinit var title: TextView
     private lateinit var message: TextView
     private lateinit var retry: Button
-    private lateinit var photoFrame: View
-    private lateinit var photo: ImageView
-    private lateinit var photoPlaceholder: View
+    private var photoFrame: View? = null
+    private var photo: ImageView? = null
+    private var photoPlaceholder: View? = null
     private lateinit var body: View
     private lateinit var nameView: TextView
     private lateinit var codeView: TextView
@@ -91,9 +91,10 @@ class ReviewFragment : Fragment(), MainActivity.BackHandler {
         message.text = getString(R.string.item_loading)
         message.show()
         retry.hide()
-        photoFrame.hide()
+        photoFrame?.hide()
         body.hide()
         details.removeAllViews()
+        view?.let { ItemPhotoPane.show(it, null) }
 
         Api.async({ api -> api.item(code) }) { result ->
             if (!isAdded) return@async
@@ -106,6 +107,7 @@ class ReviewFragment : Fragment(), MainActivity.BackHandler {
                     message.text = result.error.text(requireContext())
                     message.show()
                     retry.show()
+                    view?.let { ItemPhotoPane.show(it, null) }
                     blockActorErrors(result)
                 }
             }
@@ -132,6 +134,7 @@ class ReviewFragment : Fragment(), MainActivity.BackHandler {
         }
         qtyView.textOrGone(qtyText)
 
+        view?.let { ItemPhotoPane.show(it, item) }
         renderPhoto(item)
 
         details.removeAllViews()
@@ -161,22 +164,25 @@ class ReviewFragment : Fragment(), MainActivity.BackHandler {
     }
 
     private fun renderPhoto(item: Item) {
+        val frame = photoFrame ?: return
+        val image = photo ?: return
+        val placeholder = photoPlaceholder ?: return
         val hasPhoto = item.mainPhotoUrl != null || item.photoCount > 0
         if (!hasPhoto) {
-            photoFrame.hide()
+            frame.hide()
             return
         }
-        photoFrame.show()
-        photoPlaceholder.show()
-        photo.tag = item.code
-        photo.setImageDrawable(null)
-        photo.contentDescription =
+        frame.show()
+        placeholder.show()
+        image.tag = item.code
+        image.setImageDrawable(null)
+        image.contentDescription =
             getString(R.string.item_photo, item.name ?: getString(R.string.item_unnamed))
 
         Photos.load(requireContext(), item.code, item.mainPhotoUrl) photo@{ bitmap ->
-            if (!isAdded || bitmap == null || photo.tag != item.code) return@photo
-            photo.setImageBitmap(bitmap)
-            photoPlaceholder.hide()
+            if (!isAdded || bitmap == null || image.tag != item.code) return@photo
+            image.setImageBitmap(bitmap)
+            placeholder.hide()
         }
     }
 
