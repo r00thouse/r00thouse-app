@@ -28,13 +28,6 @@ import bo.org.hacklab.r00thouse.core.CodeParser
 import bo.org.hacklab.r00thouse.core.SetupUri
 import bo.org.hacklab.r00thouse.core.Sounds
 import bo.org.hacklab.r00thouse.core.Typography
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.BinaryBitmap
-import com.google.zxing.DecodeHintType
-import com.google.zxing.MultiFormatReader
-import com.google.zxing.PlanarYUVLuminanceSource
-import com.google.zxing.common.GlobalHistogramBinarizer
-import com.google.zxing.common.HybridBinarizer
 import java.util.concurrent.Executors
 
 /**
@@ -54,14 +47,7 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
 
     private val handler = Handler(Looper.getMainLooper())
     private val decodeExecutor = Executors.newSingleThreadExecutor()
-    private val reader = MultiFormatReader().apply {
-        setHints(
-            mapOf(
-                DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
-                DecodeHintType.TRY_HARDER to true
-            )
-        )
-    }
+    private val pipeline = QrDecodePipeline()
 
     private var camera: Camera? = null
     private var cameraId = -1
@@ -77,7 +63,6 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     private var previewWidth = 0
     private var previewHeight = 0
     private var statusReset: Runnable? = null
-    private var attempts = 0
     private var autoFocusMode = false
     private var frameCount = 0
     private var frameWindowStart = 0L
@@ -552,84 +537,20 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
     }
 
     /**
-     * One decode attempt per frame. A fixed-focus VGA sensor gives roughly two
-     * to three pixels per QR module, so the attempts cycle through the few
-     * things that still add signal: a centre crop matching the viewfinder
-     * marks (twice, since the user is told to aim there), a global binarizer
-     * for low-contrast scenes, and an unsharp pass for fixed-focus blur. Each
+     * One decode attempt per frame, cycling the variants in [QrDecodePipeline].
+     * The cameras here are washed out and fixed focus, so the variants differ
+     * in how much local contrast the frame is given before binarizing. Each
      * frame does exactly one attempt, so the preview never waits on decoding.
      */
     private fun decodeFrame(luminance: ByteArray, width: Int, height: Int): String? {
-        val variant = attempts++ % DECODE_VARIANTS
         val started = System.currentTimeMillis()
-        val side = (minOf(width, height) * ROI_FRACTION).toInt() and 0xFFFE
-        val left = (width - side) / 2
-        val top = (height - side) / 2
-        return try {
-            val bitmap = when (variant) {
-                1 -> BinaryBitmap(HybridBinarizer(roi(luminance, width, height, left, top, side)))
-                2 -> BinaryBitmap(
-                    GlobalHistogramBinarizer(
-                        PlanarYUVLuminanceSource(luminance, width, height, 0, 0, width, height, false)
-                    )
-                )
-                3 -> {
-                    val sharp = sharpen(luminance, width, left, top, side)
-                    BinaryBitmap(
-                        HybridBinarizer(
-                            PlanarYUVLuminanceSource(sharp, side, side, 0, 0, side, side, false)
-                        )
-                    )
-                }
-                else -> BinaryBitmap(
-                    HybridBinarizer(
-                        PlanarYUVLuminanceSource(luminance, width, height, 0, 0, width, height, false)
-                    )
-                )
-            }
-            reader.decodeWithState(bitmap).text
-        } catch (e: Exception) {
-            null
+        try {
+            return pipeline.decodeNext(luminance, width, height)
         } finally {
-            reader.reset()
             decoding = false
             val took = System.currentTimeMillis() - started
-            if (took > 250L) Log.d(TAG, "decode v$variant ${width}x$height took ${took}ms")
+            if (took > 250L) Log.d(TAG, "decode v${pipeline.lastVariant} ${width}x$height took ${took}ms")
         }
-    }
-
-    private fun roi(
-        luminance: ByteArray,
-        width: Int,
-        height: Int,
-        left: Int,
-        top: Int,
-        side: Int
-    ) = PlanarYUVLuminanceSource(luminance, width, height, left, top, side, side, false)
-
-    /** 3x3 unsharp mask over the centre crop; cheap at 640x480. */
-    private fun sharpen(
-        luminance: ByteArray,
-        dataWidth: Int,
-        left: Int,
-        top: Int,
-        side: Int
-    ): ByteArray {
-        val out = ByteArray(side * side)
-        for (y in 0 until side) {
-            val row = (top + y) * dataWidth + left
-            val rowUp = if (y > 0) row - dataWidth else row
-            val rowDown = if (y < side - 1) row + dataWidth else row
-            for (x in 0 until side) {
-                val c = luminance[row + x].toInt() and 0xFF
-                val up = luminance[rowUp + x].toInt() and 0xFF
-                val down = luminance[rowDown + x].toInt() and 0xFF
-                val l = luminance[row + (if (x > 0) x - 1 else 0)].toInt() and 0xFF
-                val r = luminance[row + (if (x < side - 1) x + 1 else side - 1)].toInt() and 0xFF
-                out[y * side + x] = (5 * c - up - down - l - r).coerceIn(0, 255).toByte()
-            }
-        }
-        return out
     }
 
     private fun onDecoded(raw: String) {
@@ -755,8 +676,6 @@ class ScannerFragment : Fragment(), MainActivity.BackHandler, SurfaceHolder.Call
         private const val MAX_PREVIEW_PIXELS = 1280L * 960L
         private const val FRAME_BUFFERS = 4
         private const val MIN_DECODE_MS = 80L
-        private const val DECODE_VARIANTS = 4
-        private const val ROI_FRACTION = 0.72f
         private const val AUTO_FOCUS_MS = 1_800L
 
         fun newInstance(mode: String): ScannerFragment {
